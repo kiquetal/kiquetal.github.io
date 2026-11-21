@@ -34,6 +34,8 @@ CGW = ICON + "fillColor=#8C4FFF;strokeColor=none;pointerEvents=1;shape=mxgraph.a
 RTICON = ICON + "fillColor=#8C4FFF;strokeColor=none;pointerEvents=1;shape=mxgraph.aws4.route_table;"
 ALB = ICON + "fillColor=#8C4FFF;strokeColor=none;pointerEvents=1;shape=mxgraph.aws4.application_load_balancer;"
 NATGW = ICON + "fillColor=#8C4FFF;strokeColor=none;pointerEvents=1;shape=mxgraph.aws4.nat_gateway;"
+R53RES = ICON + "fillColor=#8C4FFF;strokeColor=none;pointerEvents=1;shape=mxgraph.aws4.route_53_resolver;"
+ZONE = ICON + "fillColor=#8C4FFF;strokeColor=none;pointerEvents=1;shape=mxgraph.aws4.hosted_zone;"
 ECS = RES + "fillColor=#ED7100;resIcon=mxgraph.aws4.ecs;"
 RDS = RES + "fillColor=#C925D1;resIcon=mxgraph.aws4.rds;"
 SECRETS = RES + "fillColor=#DD344C;resIcon=mxgraph.aws4.secrets_manager;"
