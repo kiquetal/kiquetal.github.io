@@ -1,0 +1,67 @@
+<mxfile host="drawio-jsapi" modified="2026-11-21T15:32:27.799Z" agent="DrawioJSAPI/1.0.0" version="1.0.0">
+  <diagram id="diagram-1" name="pfsense-ipsec">
+  <mxGraphModel dx="1426" dy="798" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="850">
+    <root>
+      <mxCell id="0" />
+      <mxCell id="1" parent="0" />
+      <mxCell id="title" value="&lt;b&gt;pfSense: IPsec Fase 1, Fase 2 y la VTI, una vez por túnel&lt;/b&gt;&lt;br&gt;Valores imaginarios. Nombres de menú de pfSense 2.7+. pfSense debe iniciar el túnel (Start immediately). El otro túnel es una copia con sus propios valores y clave." style="text=1;html=1;align=left;verticalAlign=top;fontSize=14;strokeColor=none;fillColor=none" vertex="1" parent="1">
+        <mxGeometry x="20" y="10" width="1160" height="45" as="geometry" />
+      </mxCell>
+      <mxCell id="pf" value="pfSense 203.0.113.10 (customer gateway)" style="sketch=0;outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=1;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;verticalAlign=top;align=left;spacingLeft=30;dashed=0;grIcon=mxgraph.aws4.group_corporate_data_center;strokeColor=#7D8998;fillColor=none;fontColor=#5A6C86" vertex="1" parent="1">
+        <mxGeometry x="20" y="80" width="880" height="560" as="geometry" />
+      </mxCell>
+      <mxCell id="vtia" value="&lt;b&gt;VTI AWS_T1&lt;/b&gt; (ipsecN)&lt;br&gt;Tipo IPv4: None · MTU 1436&lt;br&gt;La dirección muestra 169.254.10.2" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fontSize=11;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fillColor=#F5F5F5;strokeColor=#666666" vertex="1" parent="1">
+        <mxGeometry x="40" y="165" width="200" height="70" as="geometry" />
+      </mxCell>
+      <mxCell id="p2a" value="&lt;b&gt;Fase 2 · Túnel 1&lt;/b&gt;&lt;br&gt;Modo: &lt;b&gt;Routed (VTI)&lt;/b&gt;&lt;br&gt;Local &lt;b&gt;169.254.10.2&lt;/b&gt; · Remoto &lt;b&gt;169.254.10.1&lt;/b&gt;&lt;br&gt;ESP · AES-256 · SHA-256&lt;br&gt;&lt;b&gt;PFS key group 16&lt;/b&gt; · lifetime 3600&lt;br&gt;&lt;b&gt;Sin red local/remota&lt;/b&gt; (selectores 0.0.0.0/0)" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fontSize=11;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fillColor=#F3EEFF;strokeColor=#8C4FFF;strokeWidth=2" vertex="1" parent="1">
+        <mxGeometry x="260" y="125" width="270" height="150" as="geometry" />
+      </mxCell>
+      <mxCell id="p1a" value="&lt;b&gt;Fase 1 · Túnel 1&lt;/b&gt; (VPN &amp;gt; IPsec &amp;gt; Tunnels)&lt;br&gt;IKEv2 · IPv4 · interfaz WAN&lt;br&gt;Remote gateway: &lt;b&gt;198.51.100.21&lt;/b&gt;&lt;br&gt;Mutual PSK (secret vpn/demo/tunnel1)&lt;br&gt;My identifier: IP 203.0.113.10 · Peer: Peer IP address&lt;br&gt;AES-256 · SHA-512 · &lt;b&gt;DH 16&lt;/b&gt;&lt;br&gt;Lifetime 28800 · NAT-T Auto&lt;br&gt;DPD 10 s, 3 reintentos&lt;br&gt;Child SA start action: &lt;b&gt;Start immediately&lt;/b&gt;" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fontSize=11;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fillColor=#F5F5F5;strokeColor=#666666" vertex="1" parent="1">
+        <mxGeometry x="550" y="125" width="330" height="150" as="geometry" />
+      </mxCell>
+      <mxCell id="confa" value="" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#0073BB;strokeWidth=2;dashed=1" vertex="1" parent="1">
+        <mxGeometry x="544" y="119" width="342" height="162" as="geometry" />
+      </mxCell>
+      <mxCell id="vtib" value="&lt;b&gt;VTI AWS_T2&lt;/b&gt; (ipsecN)&lt;br&gt;Tipo IPv4: None · MTU 1436&lt;br&gt;La dirección muestra 169.254.20.2" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fontSize=11;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fillColor=#F5F5F5;strokeColor=#666666" vertex="1" parent="1">
+        <mxGeometry x="40" y="340" width="200" height="70" as="geometry" />
+      </mxCell>
+      <mxCell id="p2b" value="&lt;b&gt;Fase 2 · Túnel 2&lt;/b&gt;&lt;br&gt;Modo: &lt;b&gt;Routed (VTI)&lt;/b&gt;&lt;br&gt;Local &lt;b&gt;169.254.20.2&lt;/b&gt; · Remoto &lt;b&gt;169.254.20.1&lt;/b&gt;&lt;br&gt;ESP · AES-256 · SHA-256&lt;br&gt;&lt;b&gt;PFS key group 16&lt;/b&gt; · lifetime 3600&lt;br&gt;&lt;b&gt;Sin red local/remota&lt;/b&gt; (selectores 0.0.0.0/0)" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fontSize=11;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fillColor=#F3EEFF;strokeColor=#8C4FFF;strokeWidth=2" vertex="1" parent="1">
+        <mxGeometry x="260" y="300" width="270" height="150" as="geometry" />
+      </mxCell>
+      <mxCell id="p1b" value="&lt;b&gt;Fase 1 · Túnel 2&lt;/b&gt;&lt;br&gt;IKEv2 · IPv4 · interfaz WAN&lt;br&gt;Remote gateway: &lt;b&gt;198.51.100.77&lt;/b&gt;&lt;br&gt;Mutual PSK (secret vpn/demo/tunnel2)&lt;br&gt;My identifier: IP 203.0.113.10 · Peer: Peer IP address&lt;br&gt;AES-256 · SHA-512 · &lt;b&gt;DH 16&lt;/b&gt;&lt;br&gt;Lifetime 28800 · NAT-T Auto&lt;br&gt;DPD 10 s, 3 reintentos&lt;br&gt;Child SA start action: &lt;b&gt;Start immediately&lt;/b&gt;" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fontSize=11;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fillColor=#F5F5F5;strokeColor=#666666" vertex="1" parent="1">
+        <mxGeometry x="550" y="300" width="330" height="150" as="geometry" />
+      </mxCell>
+      <mxCell id="confb" value="" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#0073BB;strokeWidth=2;dashed=1" vertex="1" parent="1">
+        <mxGeometry x="544" y="294" width="342" height="162" as="geometry" />
+      </mxCell>
+      <mxCell id="glob" value="&lt;b&gt;Ambos túneles, una vez:&lt;/b&gt; VPN &amp;gt; IPsec &amp;gt; Advanced: MSS clamping &lt;b&gt;1379&lt;/b&gt; (sin esto las transferencias grandes se traban). Probá primero el enlace interno: ping a la IP interna de AWS desde AWS_T1 / AWS_T2 (169.254.10.1 / 169.254.20.1)." style="shape=note;size=14;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;fillColor=#FFF2CC;strokeColor=#D6B656" vertex="1" parent="1">
+        <mxGeometry x="40" y="480" width="840" height="50" as="geometry" />
+      </mxCell>
+      <mxCell id="warn" value="&lt;b&gt;Dos fallas clásicas&lt;/b&gt;&lt;br&gt;• &lt;b&gt;TS_UNACCEPTABLE&lt;/b&gt;: la Fase 2 tiene red local/remota (estilo policy). AWS propone 0.0.0.0/0.&lt;br&gt;• Sube y se cae en el primer rekey (log de AWS &quot;PFS: None&quot;): &lt;b&gt;PFS key group apagado&lt;/b&gt;. Poné 16." style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fontSize=11;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fillColor=#FDECEC;strokeColor=#DD344C;strokeWidth=2;dashed=1" vertex="1" parent="1">
+        <mxGeometry x="40" y="545" width="840" height="80" as="geometry" />
+      </mxCell>
+      <mxCell id="aws" value="AWS Cloud (imaginaria)" style="sketch=0;outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=1;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;verticalAlign=top;align=left;spacingLeft=30;dashed=0;grIcon=mxgraph.aws4.group_aws_cloud_alt;strokeColor=#232F3E;fillColor=none;fontColor=#232F3E" vertex="1" parent="1">
+        <mxGeometry x="940" y="80" width="300" height="560" as="geometry" />
+      </mxCell>
+      <mxCell id="ep1" value="&lt;b&gt;Endpoint túnel 1&lt;/b&gt;&lt;br&gt;198.51.100.21" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;dashed=0;html=1;fontSize=11;aspect=fixed;labelBackgroundColor=none;fillColor=#8C4FFF;strokeColor=none;pointerEvents=1;shape=mxgraph.aws4.vpn_connection;labelPosition=center;verticalLabelPosition=bottom;align=center;verticalAlign=top" vertex="1" parent="1">
+        <mxGeometry x="1065" y="174" width="52" height="52" as="geometry" />
+      </mxCell>
+      <mxCell id="ep2" value="&lt;b&gt;Endpoint túnel 2&lt;/b&gt;&lt;br&gt;198.51.100.77" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;dashed=0;html=1;fontSize=11;aspect=fixed;labelBackgroundColor=none;fillColor=#8C4FFF;strokeColor=none;pointerEvents=1;shape=mxgraph.aws4.vpn_connection;labelPosition=center;verticalLabelPosition=bottom;align=center;verticalAlign=top" vertex="1" parent="1">
+        <mxGeometry x="1065" y="349" width="52" height="52" as="geometry" />
+      </mxCell>
+      <mxCell id="va" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=classic;html=1;fontSize=11;strokeWidth=2;strokeColor=#8C4FFF;fontColor=#8C4FFF;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=1;entryY=0.5" edge="1" parent="1" source="p2a" target="vtia">
+        <mxGeometry relative="1" as="geometry" />
+      </mxCell>
+      <mxCell id="vb" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=classic;html=1;fontSize=11;strokeWidth=2;strokeColor=#8C4FFF;fontColor=#8C4FFF;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=1;entryY=0.5" edge="1" parent="1" source="p2b" target="vtib">
+        <mxGeometry relative="1" as="geometry" />
+      </mxCell>
+      <mxCell id="e1" value="IKEv2 · UDP 500/4500" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=classic;html=1;fontSize=11;strokeWidth=2;strokeColor=#8C4FFF;fontColor=#8C4FFF;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;startArrow=classic" edge="1" parent="1" source="p1a" target="ep1">
+        <mxGeometry relative="1" as="geometry" />
+      </mxCell>
+      <mxCell id="e2" value="IKEv2 · UDP 500/4500" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=classic;html=1;fontSize=11;strokeWidth=2;strokeColor=#8C4FFF;fontColor=#8C4FFF;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;startArrow=classic" edge="1" parent="1" source="p1b" target="ep2">
+        <mxGeometry relative="1" as="geometry" />
+      </mxCell>
+    </root>
+  </mxGraphModel>
+  </diagram>
+</mxfile>
