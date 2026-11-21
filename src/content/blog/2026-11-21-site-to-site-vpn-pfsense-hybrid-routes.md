@@ -264,6 +264,15 @@ layers decide what really flows:
 > your whole office would send its internet traffic to AWS. Announce only your
 > real office prefixes.
 
+**Who announces what.** Each side announces only its own networks. pfSense
+announces the office prefix (`192.168.10.0/24`). AWS announces the VPC CIDR
+(`10.20.0.0/22`) to pfSense, and that is how pfSense learns where to send VPC
+traffic. So pfSense must not announce the VPC CIDR back: it is not an office
+network, and the VPC already holds it as a local route. Also keep in mind where
+the learned route ends up on the AWS side: only in the route tables with
+propagation on (the private one here), so only those subnets can answer the
+office.
+
 The same idea explains why you also never put the VPC CIDR as an outbound NAT
 target on the tunnel interface. The traffic must keep its real source address.
 
@@ -381,7 +390,7 @@ work").
 - [ ] Phase 2: **Routed (VTI)**, no local/remote network, **PFS 16**
 - [ ] VTI interface up, MTU 1436, MSS clamp 1379
 - [ ] Ping the AWS inside IP from the VTI
-- [ ] FRR neighbor on the AWS inside IP, networks announced, **not** `0.0.0.0/0`
+- [ ] FRR neighbor on the AWS inside IP of each tunnel, only office networks announced (**not** `0.0.0.0/0`, **not** the VPC CIDR)
 - [ ] Tunnel UP with accepted routes >= 1
 - [ ] Security groups allow the on-prem CIDR; no NAT on the VTI
 - [ ] CloudWatch alarm on `TunnelState < 1` for both tunnels
