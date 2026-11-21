@@ -1,4 +1,4 @@
-<mxfile host="drawio-jsapi" modified="2026-11-21T15:36:31.469Z" agent="DrawioJSAPI/1.0.0" version="1.0.0">
+<mxfile host="drawio-jsapi" modified="2026-11-21T15:40:05.848Z" agent="DrawioJSAPI/1.0.0" version="1.0.0">
   <diagram id="diagram-1" name="frr-bgp">
   <mxGraphModel dx="1426" dy="798" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="850">
     <root>
@@ -43,8 +43,8 @@
       <mxCell id="chk" value="&lt;b&gt;How to check&lt;/b&gt;&lt;br&gt;&lt;b&gt;pfSense&lt;/b&gt; Status &amp;gt; FRR &amp;gt; BGP: neighbor &lt;b&gt;Established&lt;/b&gt;, PfxRcd ≥ 1, PfxSnt ≥ 1. &lt;b&gt;AWS&lt;/b&gt;: tunnel &lt;b&gt;UP&lt;/b&gt;, status &quot;N BGP ROUTES&quot;, AcceptedRouteCount ≥ 1 (aws ec2 describe-vpn-connections ... VgwTelemetry). Established but 0 routes = nothing announced, or PfxRcd shows (Policy)." style="shape=note;size=14;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;fillColor=#FFF2CC;strokeColor=#D6B656" vertex="1" parent="1">
         <mxGeometry x="20" y="540" width="1160" height="75" as="geometry" />
       </mxCell>
-      <mxCell id="bad" value="&lt;b&gt;Never announce 0.0.0.0/0&lt;/b&gt; (the whole office would send its internet traffic to AWS) and never announce 10.20.0.0/22. Announce only real office prefixes." style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fontSize=11;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fillColor=#FDECEC;strokeColor=#DD344C;strokeWidth=2;dashed=1" vertex="1" parent="1">
-        <mxGeometry x="20" y="630" width="1160" height="50" as="geometry" />
+      <mxCell id="bad" value="&lt;b&gt;What pfSense must not announce:&lt;/b&gt; &lt;b&gt;0.0.0.0/0&lt;/b&gt; (the whole office would send its internet traffic to AWS) and the &lt;b&gt;VPC CIDR 10.20.0.0/22&lt;/b&gt;. The VPC CIDR goes the other way: AWS announces it to you (&quot;pfSense receives&quot;), and the VPC already holds it as a local route. Announce only the office prefixes." style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fontSize=11;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fillColor=#FDECEC;strokeColor=#DD344C;strokeWidth=2;dashed=1" vertex="1" parent="1">
+        <mxGeometry x="20" y="630" width="1160" height="62" as="geometry" />
       </mxCell>
       <mxCell id="b1" value="BGP session 1 · neighbor 169.254.10.1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=classic;html=1;fontSize=11;strokeWidth=2;strokeColor=#8C4FFF;fontColor=#8C4FFF;labelBackgroundColor=#ffffff;exitX=1;exitY=0.2;entryX=0;entryY=0.5;startArrow=classic" edge="1" parent="1" source="frr" target="t1">
         <mxGeometry relative="1" as="geometry">

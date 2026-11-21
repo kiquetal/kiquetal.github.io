@@ -24,8 +24,9 @@ TXT = {
         chk="<b>How to check</b><br><b>pfSense</b> Status &gt; FRR &gt; BGP: neighbor <b>Established</b>, PfxRcd ≥ 1, PfxSnt ≥ 1. "
             "<b>AWS</b>: tunnel <b>UP</b>, status \"N BGP ROUTES\", AcceptedRouteCount ≥ 1 "
             "(aws ec2 describe-vpn-connections ... VgwTelemetry). Established but 0 routes = nothing announced, or PfxRcd shows (Policy).",
-        bad="<b>Never announce 0.0.0.0/0</b> (the whole office would send its internet traffic to AWS) and never announce 10.20.0.0/22. "
-            "Announce only real office prefixes."),
+        bad="<b>What pfSense must not announce:</b> <b>0.0.0.0/0</b> (the whole office would send its internet traffic to AWS) and the <b>VPC CIDR 10.20.0.0/22</b>. "
+            "The VPC CIDR goes the other way: AWS announces it to you (\"pfSense receives\"), and the VPC already holds it as a local route. "
+            "Announce only the office prefixes."),
     "es": dict(
         title="<b>FRR en pfSense: una sesión BGP por túnel</b><br>Valores imaginarios. BGP corre por el enlace interno (169.254.x.x), no por las IPs públicas. "
               "<font color='#0073BB'><b>Azul punteado = se configura en FRR.</b></font><br>Cada IP de vecino vive en un túnel de la conexión Site-to-Site.",
@@ -46,8 +47,9 @@ TXT = {
         chk="<b>Cómo verificar</b><br><b>pfSense</b> Status &gt; FRR &gt; BGP: vecino <b>Established</b>, PfxRcd ≥ 1, PfxSnt ≥ 1. "
             "<b>AWS</b>: túnel <b>UP</b>, estado \"N BGP ROUTES\", AcceptedRouteCount ≥ 1 "
             "(aws ec2 describe-vpn-connections ... VgwTelemetry). Established pero 0 rutas = no se anuncia nada, o PfxRcd muestra (Policy).",
-        bad="<b>Nunca anuncies 0.0.0.0/0</b> (toda la oficina mandaría su tráfico de internet a AWS) ni 10.20.0.0/22. "
-            "Anunciá solo prefijos reales de la oficina."),
+        bad="<b>Lo que pfSense no debe anunciar:</b> <b>0.0.0.0/0</b> (toda la oficina mandaría su tráfico de internet a AWS) y el <b>CIDR de la VPC 10.20.0.0/22</b>. "
+            "El CIDR de la VPC va en el otro sentido: AWS te lo anuncia a vos (\"pfSense recibe\"), y la VPC ya lo tiene como ruta local. "
+            "Anunciá solo los prefijos de la oficina."),
 }
 
 
@@ -69,8 +71,8 @@ def build(d, t):
     d.edge("b2", "frr", "t2", t["s2"], PURPLE, False, "exitX=1;exitY=0.45;entryX=0;entryY=0.5;startArrow=classic;", points=[(680, 224), (680, 265)])
     d.edge("b3", "conn", "vgw", t["e3"], PURPLE, False, "exitX=0.5;exitY=1;entryX=0.5;entryY=0;")
     d.cell("chk", t["chk"], 20, 540, 1160, 75, NOTE)
-    d.cell("bad", t["bad"], 20, 630, 1160, 50, REDBOX)
+    d.cell("bad", t["bad"], 20, 630, 1160, 62, REDBOX)
 
 
 if __name__ == "__main__":
-    run("frr-bgp", TXT, build, 1200, 700)
+    run("frr-bgp", TXT, build, 1200, 710)
