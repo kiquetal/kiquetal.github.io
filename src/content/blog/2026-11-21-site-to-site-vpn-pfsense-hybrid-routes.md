@@ -40,6 +40,7 @@ addresses**. Only the structure is real.
 - [Step 4: the VTI and the inside IPs](#vti)
 - [Step 5: FRR and BGP](#frr)
 - [Step 6: hybrid routes in the VPC](#hybrid-routes)
+- [Names: reaching a private hosted zone](#dns)
 - [The trouble, in order](#trouble)
 - [Checklist](#checklist)
 
@@ -358,6 +359,31 @@ Two more things that bite later:
 AWS accepts at most **100 routes per tunnel** from the customer side, so send
 summaries, not every small subnet.
 
+<a id="dns"></a>
+
+## Names: reaching a private hosted zone needs an inbound endpoint
+
+A route gets packets to the VPC, but it does not make names resolve. If your
+services use names from a **private hosted zone**, the office DNS cannot see
+that zone: the VPC resolver only answers queries that come from inside the VPC.
+The piece that fixes this is a **Route 53 Resolver inbound endpoint**: two IPs
+inside the VPC (one per AZ) that your office DNS can ask. On pfSense, add a
+**Domain Override** for the zone that points to those two IPs, and set the DNS
+Resolver outgoing interface to **LAN**, because the VTI address (`169.254.x.x`)
+has no route back.
+
+![DNS from the office to a private hosted zone. The office PC asks pfSense for app.internal.example.com. A Domain Override sends that domain to the two IPs of a Route 53 Resolver inbound endpoint (10.20.2.10 and 10.20.3.10) over the VPN, using UDP and TCP port 53, with the resolver outgoing interface set to LAN. The endpoint security group must allow 192.168.10.0/24. The endpoint answers from the private hosted zone, which here holds an alias to the internal load balancer.](/blog/2026-11-21-site-to-site-vpn-pfsense-hybrid-routes/dns-inbound-en.png)
+
+Two details that save time:
+
+- The endpoint has its own security group. It must allow UDP and TCP 53 from
+  the office CIDR, or every lookup times out.
+- You do **not** need the endpoint if you only use the AWS name of an internal
+  load balancer (`internal-xxxx.us-east-1.elb.amazonaws.com`). That name
+  resolves to private IPs from any DNS. The IPs change, so always use the name.
+  The opposite direction (AWS resolving office names) is a different piece: an
+  outbound endpoint plus a forwarding rule.
+
 <a id="trouble"></a>
 
 ## The trouble, in order
@@ -393,6 +419,7 @@ work").
 - [ ] FRR neighbor on the AWS inside IP of each tunnel, only office networks announced (**not** `0.0.0.0/0`, **not** the VPC CIDR)
 - [ ] Tunnel UP with accepted routes >= 1
 - [ ] Security groups allow the on-prem CIDR; no NAT on the VTI
+- [ ] Private hosted zone names: inbound endpoint + its security group + pfSense Domain Override
 - [ ] CloudWatch alarm on `TunnelState < 1` for both tunnels
 
 <!-- TODO before publishing:
