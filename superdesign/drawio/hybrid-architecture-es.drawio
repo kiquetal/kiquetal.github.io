@@ -1,0 +1,93 @@
+<mxfile host="drawio-jsapi" modified="2026-11-21T15:23:58.284Z" agent="DrawioJSAPI/1.0.0" version="1.0.0">
+  <diagram id="diagram-1" name="hybrid-architecture">
+  <mxGraphModel dx="1426" dy="798" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="850">
+    <root>
+      <mxCell id="0" />
+      <mxCell id="1" parent="0" />
+      <mxCell id="title" value="&lt;b&gt;Red híbrida: oficina detrás de pfSense hacia una VPC de AWS por Site-to-Site VPN (BGP)&lt;/b&gt;&lt;br&gt;Valores imaginarios. Sólido = funciona. &lt;font color=&apos;#0073BB&apos;&gt;&lt;b&gt;Marco azul punteado = lo tenés que configurar.&lt;/b&gt;&lt;/font&gt; Números = el orden de un pedido." style="text=1;html=1;align=left;verticalAlign=top;fontSize=14;strokeColor=none;fillColor=none" vertex="1" parent="1">
+        <mxGeometry x="20" y="10" width="1300" height="45" as="geometry" />
+      </mxCell>
+      <mxCell id="office" value="Oficina (on-prem)" style="sketch=0;outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=1;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;verticalAlign=top;align=left;spacingLeft=30;dashed=0;grIcon=mxgraph.aws4.group_corporate_data_center;strokeColor=#7D8998;fillColor=none;fontColor=#5A6C86" vertex="1" parent="1">
+        <mxGeometry x="20" y="80" width="330" height="520" as="geometry" />
+      </mxCell>
+      <mxCell id="users" value="&lt;b&gt;Usuarios de la oficina&lt;/b&gt;&lt;br&gt;LAN 192.168.10.0/24" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;dashed=0;html=1;fontSize=11;aspect=fixed;labelBackgroundColor=none;fillColor=#232F3E;strokeColor=none;pointerEvents=1;shape=mxgraph.aws4.users;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;spacingLeft=6" vertex="1" parent="1">
+        <mxGeometry x="50" y="130" width="52" height="52" as="geometry" />
+      </mxCell>
+      <mxCell id="pf" value="&lt;b&gt;pfSense&lt;/b&gt; 203.0.113.10 (customer gateway, ASN 65000)&lt;br&gt;&lt;br&gt;Fase 1: IKEv2, AES-256, SHA-512, DH 16, iniciar ya&lt;br&gt;Fase 2: &lt;b&gt;Routed (VTI)&lt;/b&gt;, sin red local/remota,&lt;br&gt;selectores 0.0.0.0/0, &lt;b&gt;PFS 16&lt;/b&gt;&lt;br&gt;&lt;br&gt;VTI AWS_T1 169.254.10.2 (MTU 1436, MSS 1379)&lt;br&gt;VTI AWS_T2 169.254.20.2&lt;br&gt;&lt;br&gt;&lt;font color=&apos;#0073BB&apos;&gt;&lt;b&gt;FRR BGP&lt;/b&gt;: anuncia 192.168.10.0/24&lt;br&gt;nunca 0.0.0.0/0 · sin NAT a 10.20.0.0/22&lt;/font&gt;" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fontSize=11;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fillColor=#F5F5F5;strokeColor=#666666" vertex="1" parent="1">
+        <mxGeometry x="40" y="230" width="290" height="300" as="geometry" />
+      </mxCell>
+      <mxCell id="pfconf" value="" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#0073BB;strokeWidth=2;dashed=1" vertex="1" parent="1">
+        <mxGeometry x="34" y="224" width="302" height="312" as="geometry" />
+      </mxCell>
+      <mxCell id="vpn" value="&lt;b&gt;Site-to-Site VPN&lt;/b&gt;&lt;br&gt;2 túneles IPsec (ESP), BGP&lt;br&gt;198.51.100.21 / .77" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;dashed=0;html=1;fontSize=11;aspect=fixed;labelBackgroundColor=none;fillColor=#8C4FFF;strokeColor=none;pointerEvents=1;shape=mxgraph.aws4.vpn_connection;labelPosition=center;verticalLabelPosition=bottom;align=center;verticalAlign=top" vertex="1" parent="1">
+        <mxGeometry x="430" y="440" width="52" height="52" as="geometry" />
+      </mxCell>
+      <mxCell id="cloud" value="AWS Cloud - cuenta 111122223333 (imaginaria)" style="sketch=0;outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=1;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;verticalAlign=top;align=left;spacingLeft=30;dashed=0;grIcon=mxgraph.aws4.group_aws_cloud_alt;strokeColor=#232F3E;fillColor=none;fontColor=#232F3E" vertex="1" parent="1">
+        <mxGeometry x="520" y="80" width="800" height="520" as="geometry" />
+      </mxCell>
+      <mxCell id="region" value="us-east-1" style="sketch=0;outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=0;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;verticalAlign=top;align=left;spacingLeft=30;dashed=1;grIcon=mxgraph.aws4.group_region;strokeColor=#00A4A6;fillColor=none;fontColor=#147EBA" vertex="1" parent="1">
+        <mxGeometry x="535" y="115" width="770" height="470" as="geometry" />
+      </mxCell>
+      <mxCell id="vpc" value="vpc-demo 10.20.0.0/22 - DNS support + hostnames activos" style="sketch=0;outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=1;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;verticalAlign=top;align=left;spacingLeft=30;dashed=0;grIcon=mxgraph.aws4.group_vpc2;strokeColor=#8C4FFF;fillColor=none;fontColor=#AAB7B8" vertex="1" parent="1">
+        <mxGeometry x="550" y="150" width="740" height="420" as="geometry" />
+      </mxCell>
+      <mxCell id="vgw" value="&lt;b&gt;VGW&lt;/b&gt;&lt;br&gt;ASN 64512&lt;br&gt;adjunto a la VPC" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;dashed=0;html=1;fontSize=11;aspect=fixed;labelBackgroundColor=none;fillColor=#8C4FFF;strokeColor=none;pointerEvents=1;shape=mxgraph.aws4.vpn_gateway;labelPosition=center;verticalLabelPosition=bottom;align=center;verticalAlign=top" vertex="1" parent="1">
+        <mxGeometry x="600" y="440" width="52" height="52" as="geometry" />
+      </mxCell>
+      <mxCell id="rt" value="&lt;b&gt;Tabla de rutas privada&lt;/b&gt; (todas las subredes privadas)&lt;br&gt;10.20.0.0/22 → local&lt;br&gt;0.0.0.0/0 → NAT gateway&lt;br&gt;&lt;font color=&apos;#2E7D32&apos;&gt;&lt;b&gt;192.168.10.0/24 → vgw&lt;/b&gt;&lt;br&gt;(propagada por BGP)&lt;/font&gt;" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fontSize=11;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fillColor=#F3EEFF;strokeColor=#8C4FFF;strokeWidth=2" vertex="1" parent="1">
+        <mxGeometry x="575" y="170" width="200" height="130" as="geometry" />
+      </mxCell>
+      <mxCell id="priv" value="subredes privadas 10.20.2.0/24 + 10.20.3.0/24 (2 AZ)" style="sketch=0;outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=0;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;verticalAlign=top;align=left;spacingLeft=30;dashed=0;grIcon=mxgraph.aws4.group_security_group;grStroke=0;strokeColor=#00A4A6;fillColor=#E6F6F7;fontColor=#147EBA" vertex="1" parent="1">
+        <mxGeometry x="800" y="190" width="480" height="230" as="geometry" />
+      </mxCell>
+      <mxCell id="alb" value="&lt;b&gt;ALB interno&lt;/b&gt;&lt;br&gt;:443" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;dashed=0;html=1;fontSize=11;aspect=fixed;labelBackgroundColor=none;fillColor=#8C4FFF;strokeColor=none;pointerEvents=1;shape=mxgraph.aws4.application_load_balancer;labelPosition=center;verticalLabelPosition=bottom;align=center;verticalAlign=top" vertex="1" parent="1">
+        <mxGeometry x="840" y="250" width="52" height="52" as="geometry" />
+      </mxCell>
+      <mxCell id="ecs" value="&lt;b&gt;Servicio ECS&lt;/b&gt;&lt;br&gt;:8080" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;dashed=0;html=1;fontSize=11;aspect=fixed;labelBackgroundColor=none;strokeColor=#ffffff;shape=mxgraph.aws4.resourceIcon;fillColor=#ED7100;resIcon=mxgraph.aws4.ecs;labelPosition=center;verticalLabelPosition=bottom;align=center;verticalAlign=top" vertex="1" parent="1">
+        <mxGeometry x="1020" y="250" width="52" height="52" as="geometry" />
+      </mxCell>
+      <mxCell id="rds" value="&lt;b&gt;RDS&lt;/b&gt;&lt;br&gt;:5432" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;dashed=0;html=1;fontSize=11;aspect=fixed;labelBackgroundColor=none;strokeColor=#ffffff;shape=mxgraph.aws4.resourceIcon;fillColor=#C925D1;resIcon=mxgraph.aws4.rds;labelPosition=center;verticalLabelPosition=bottom;align=center;verticalAlign=top" vertex="1" parent="1">
+        <mxGeometry x="1180" y="250" width="52" height="52" as="geometry" />
+      </mxCell>
+      <mxCell id="sg" value="&lt;font color=&apos;#0073BB&apos;&gt;&lt;b&gt;Security groups:&lt;/b&gt; permitir 192.168.10.0/24&lt;br&gt;(ninguno lo hace por defecto)&lt;/font&gt;" style="text=1;html=1;align=left;verticalAlign=middle;fontSize=11;strokeColor=none;fillColor=none" vertex="1" parent="1">
+        <mxGeometry x="830" y="360" width="440" height="40" as="geometry" />
+      </mxCell>
+      <mxCell id="sgconf" value="" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#0073BB;strokeWidth=2;dashed=1" vertex="1" parent="1">
+        <mxGeometry x="824" y="352" width="452" height="54" as="geometry" />
+      </mxCell>
+      <mxCell id="pub" value="subredes públicas 10.20.0.0/24: NAT + IGW, &lt;b&gt;sin propagación del VGW&lt;/b&gt;: sin ruta a la oficina" style="sketch=0;outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=0;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;verticalAlign=top;align=left;spacingLeft=30;dashed=0;grIcon=mxgraph.aws4.group_security_group;grStroke=0;strokeColor=#7AA116;fillColor=#F2F6E8;fontColor=#248814" vertex="1" parent="1">
+        <mxGeometry x="800" y="450" width="480" height="70" as="geometry" />
+      </mxCell>
+      <mxCell id="steps" value="&lt;b&gt;Un pedido, paso a paso&lt;/b&gt;&lt;br&gt;1. Un PC envía a 10.20.x.x. pfSense tiene ese prefijo por BGP, apuntando a la VTI (no a la ruta por defecto de la WAN).&lt;br&gt;2. IPsec lo cifra en uno de los dos túneles. El túnel no filtra (selectores 0.0.0.0/0); el ruteo decide qué entra.&lt;br&gt;3. El VGW lo descifra. 4. El VGW propagó 192.168.10.0/24 a la tabla de rutas, así que la respuesta vuelve por el mismo camino.&lt;br&gt;5. La ruta local entrega el paquete a la subred privada. El security group igual tiene que permitir 192.168.10.0/24." style="shape=note;size=14;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;fillColor=#FFF2CC;strokeColor=#D6B656" vertex="1" parent="1">
+        <mxGeometry x="20" y="620" width="1300" height="110" as="geometry" />
+      </mxCell>
+      <mxCell id="f1" value="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=classic;html=1;fontSize=11;strokeWidth=2;strokeColor=#545B64;fontColor=#545B64;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.12;entryY=0" edge="1" parent="1" source="users" target="pf">
+        <mxGeometry relative="1" as="geometry" />
+      </mxCell>
+      <mxCell id="f2" value="2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=classic;html=1;fontSize=11;strokeWidth=2;strokeColor=#8C4FFF;fontColor=#8C4FFF;labelBackgroundColor=#ffffff;exitX=1;exitY=0.787;entryX=0;entryY=0.5;startArrow=classic" edge="1" parent="1" source="pf" target="vpn">
+        <mxGeometry relative="1" as="geometry" />
+      </mxCell>
+      <mxCell id="f3" value="3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=classic;html=1;fontSize=11;strokeWidth=2;strokeColor=#8C4FFF;fontColor=#8C4FFF;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;startArrow=classic" edge="1" parent="1" source="vpn" target="vgw">
+        <mxGeometry relative="1" as="geometry" />
+      </mxCell>
+      <mxCell id="f4" value="4 propagación de rutas" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=classic;html=1;fontSize=11;strokeWidth=2;strokeColor=#2E7D32;fontColor=#2E7D32;labelBackgroundColor=#ffffff;exitX=0.5;exitY=0;entryX=0.5;entryY=1" edge="1" parent="1" source="vgw" target="rt">
+        <mxGeometry relative="1" as="geometry" />
+      </mxCell>
+      <mxCell id="f5" value="5 10.20.x.x" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=classic;html=1;fontSize=11;strokeWidth=2;strokeColor=#0073BB;fontColor=#0073BB;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5" edge="1" parent="1" source="vgw" target="alb">
+        <mxGeometry relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="790" y="466" />
+            <mxPoint x="790" y="276" />
+          </Array>
+        </mxGeometry>
+      </mxCell>
+      <mxCell id="f6" value=":8080" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=classic;html=1;fontSize=11;strokeWidth=2;strokeColor=#ED7100;fontColor=#ED7100;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5" edge="1" parent="1" source="alb" target="ecs">
+        <mxGeometry relative="1" as="geometry" />
+      </mxCell>
+      <mxCell id="f7" value=":5432" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=classic;html=1;fontSize=11;strokeWidth=2;strokeColor=#ED7100;fontColor=#ED7100;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5" edge="1" parent="1" source="ecs" target="rds">
+        <mxGeometry relative="1" as="geometry" />
+      </mxCell>
+    </root>
+  </mxGraphModel>
+  </diagram>
+</mxfile>
