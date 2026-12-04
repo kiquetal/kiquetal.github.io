@@ -87,6 +87,95 @@ more.
 The row that matters most: Runtime does **not** limit which credential
 providers an agent may use. You do that with the role's policy.
 
+### Self-hosted: create the workload identity first
+
+On Runtime, the workload identity is created for you and named after the
+runtime. When you host the agent yourself (ECS, EKS, Lambda, EC2), nothing
+exists until you create it, and the order matters. The role cannot ask for a
+token for an identity that is not there yet.
+
+```
+ 1. ADMIN / PIPELINE            2. ADMIN / PIPELINE            3. THE AGENT (runtime)
+ create the identity            create the role                fetch and use the token
+
+ create-workload-identity       trust:  who may BECOME it      assumes its own role
+   --name my-agent              (ecs-tasks, lambda, ...)       (attached to the compute)
+   --tags Team=red              perms:  GetWorkloadAccessToken      |
+        |                       on directory + identity             v
+        v                       role tag  Team=red             GetWorkloadAccessToken
+ workload-identity/my-agent          |                         (my-agent)
+ (tag Team=red)  <-------------------+--- IAM checks both ARNs      |
+                                                                    v
+                                                         workloadAccessToken
+                                                         -> GetResourceApiKey ...
+```
+
+**Step 1, create the identity (admin or pipeline, not the agent):**
+
+```bash
+aws bedrock-agentcore-control create-workload-identity \
+  --name my-agent --tags Project=demo,Team=red --region us-east-1
+
+# change a tag later, only from an admin identity
+aws bedrock-agentcore-control tag-resource \
+  --resource-arn <identity arn> --tags Team=blue
+```
+
+**Step 2, create the role for the compute.** The trust policy says who may
+become the role. The permission policy says what the role may touch. These are
+two separate policies. The permissions use two statements, because the
+directory has no tags:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "Directory",
+      "Effect": "Allow",
+      "Action": "bedrock-agentcore:GetWorkloadAccessToken",
+      "Resource": "arn:aws:bedrock-agentcore:REGION:ACCOUNT:workload-identity-directory/default"
+    },
+    {
+      "Sid": "OwnIdentityByTag",
+      "Effect": "Allow",
+      "Action": "bedrock-agentcore:GetWorkloadAccessToken",
+      "Resource": "arn:aws:bedrock-agentcore:REGION:ACCOUNT:workload-identity-directory/default/workload-identity/*",
+      "Condition": {
+        "StringEquals": { "aws:ResourceTag/Team": "${aws:PrincipalTag/Team}" }
+      }
+    },
+    {
+      "Sid": "NobodyRetags",
+      "Effect": "Deny",
+      "Action": ["bedrock-agentcore:TagResource", "bedrock-agentcore:UntagResource"],
+      "Resource": "*"
+    }
+  ]
+}
+```
+
+**Step 3, fetch the token from the agent code.** The code runs with the role
+attached to the compute, so it needs no keys:
+
+```python
+from bedrock_agentcore.services.identity import IdentityClient
+
+client = IdentityClient("us-east-1")
+
+# agent acting on its own
+token = client.get_workload_access_token(workload_name="my-agent")
+
+# agent acting for a user, with a verified JWT (recommended)
+token = client.get_workload_access_token(workload_name="my-agent", user_token=jwt)
+```
+
+Do not print or store the token. The CLI equivalents I ran were
+`aws bedrock-agentcore get-workload-access-token --workload-name NAME` and
+`get-workload-access-token-for-user-id --workload-name NAME --user-id ID`. A
+user ID is an opaque string that the service cannot verify, so prefer the JWT
+form and limit who may call the user-ID action.
+
 <a id="findings"></a>
 
 ## Findings that surprised me
@@ -289,6 +378,95 @@ Aun así, creas o configuras una buena parte. Si lo hospedas tú, agregas más.
 
 La fila que más importa: Runtime **no** limita qué credential providers puede
 usar un agente. Eso lo haces con la política del rol.
+
+### Autohospedado: crea primero la workload identity
+
+En Runtime, la workload identity se crea por ti y lleva el nombre del runtime.
+Cuando hospedas el agente tú mismo (ECS, EKS, Lambda, EC2), no existe nada hasta
+que la creas, y el orden importa. El rol no puede pedir un token para una
+identidad que todavía no está.
+
+```
+ 1. ADMIN / PIPELINE            2. ADMIN / PIPELINE            3. EL AGENTE (ejecución)
+ crear la identidad             crear el rol                   obtener y usar el token
+
+ create-workload-identity       trust:  quién puede SER el rol asume su propio rol
+   --name my-agent              (ecs-tasks, lambda, ...)       (adjunto al cómputo)
+   --tags Team=red              perms:  GetWorkloadAccessToken      |
+        |                       sobre directory + identity          v
+        v                       tag del rol  Team=red          GetWorkloadAccessToken
+ workload-identity/my-agent          |                         (my-agent)
+ (tag Team=red)  <-------------------+--- IAM revisa ambos ARNs     |
+                                                                    v
+                                                         workloadAccessToken
+                                                         -> GetResourceApiKey ...
+```
+
+**Paso 1, crea la identidad (admin o pipeline, no el agente):**
+
+```bash
+aws bedrock-agentcore-control create-workload-identity \
+  --name my-agent --tags Project=demo,Team=red --region us-east-1
+
+# cambiar un tag después, solo desde una identidad admin
+aws bedrock-agentcore-control tag-resource \
+  --resource-arn <arn de la identidad> --tags Team=blue
+```
+
+**Paso 2, crea el rol para el cómputo.** La trust policy dice quién puede
+convertirse en el rol. La permission policy dice qué puede tocar el rol. Son dos
+políticas separadas. Los permisos usan dos statements, porque el directory no
+tiene tags:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "Directory",
+      "Effect": "Allow",
+      "Action": "bedrock-agentcore:GetWorkloadAccessToken",
+      "Resource": "arn:aws:bedrock-agentcore:REGION:ACCOUNT:workload-identity-directory/default"
+    },
+    {
+      "Sid": "OwnIdentityByTag",
+      "Effect": "Allow",
+      "Action": "bedrock-agentcore:GetWorkloadAccessToken",
+      "Resource": "arn:aws:bedrock-agentcore:REGION:ACCOUNT:workload-identity-directory/default/workload-identity/*",
+      "Condition": {
+        "StringEquals": { "aws:ResourceTag/Team": "${aws:PrincipalTag/Team}" }
+      }
+    },
+    {
+      "Sid": "NobodyRetags",
+      "Effect": "Deny",
+      "Action": ["bedrock-agentcore:TagResource", "bedrock-agentcore:UntagResource"],
+      "Resource": "*"
+    }
+  ]
+}
+```
+
+**Paso 3, obtén el token desde el código del agente.** El código corre con el
+rol adjunto al cómputo, así que no necesita claves:
+
+```python
+from bedrock_agentcore.services.identity import IdentityClient
+
+client = IdentityClient("us-east-1")
+
+# el agente actuando por sí mismo
+token = client.get_workload_access_token(workload_name="my-agent")
+
+# el agente actuando por un usuario, con un JWT verificado (recomendado)
+token = client.get_workload_access_token(workload_name="my-agent", user_token=jwt)
+```
+
+No imprimas ni guardes el token. Los equivalentes en CLI que ejecuté fueron
+`aws bedrock-agentcore get-workload-access-token --workload-name NAME` y
+`get-workload-access-token-for-user-id --workload-name NAME --user-id ID`. Un
+user ID es una cadena opaca que el servicio no puede verificar, así que prefiere
+la forma con JWT y limita quién puede llamar a la acción de user ID.
 
 <a id="hallazgos"></a>
 
