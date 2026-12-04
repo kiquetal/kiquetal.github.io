@@ -8,6 +8,7 @@ excerpt:
 date: 2026-12-04
 tags: ['aws', 'agentcore', 'bedrock', 'iam', 'jwt', 'cognito', 'ai-agents', 'security', 'microcredential']
 draft: true
+updated: 2026-12-04
 ---
 
 <div class="lang-en">
@@ -117,6 +118,42 @@ In my lab, a role with `TagResource` retagged the identity and let itself in. An
 explicit Deny on `TagResource` and `UntagResource` closed it. In real work the
 agent never needs to tag anything. A pipeline or a person sets the tags, and the
 agent role holds only `GetWorkloadAccessToken` on its own identity.
+
+### Two spellings of the tag condition
+
+The condition compares a tag on the resource with a tag on the caller. I met
+two spellings of the resource side:
+
+```
+ resource (workload identity)          caller (IAM role)
+ tag  Owner = blue                     tag  team = blue
+        |                                     |
+        v                                     v
+ "bedrock-agentcore:ResourceTag/Owner"  ==  "${aws:PrincipalTag/team}"
+        ^
+        |  service-prefixed form, accepted in a hands-on check
+        |
+ "aws:ResourceTag/Owner"                ==  "${aws:PrincipalTag/team}"
+        ^
+        |  global form, the one in the Service Authorization Reference,
+        |  and the one I verified in my own Lab 2
+```
+
+```json
+"Condition": {
+  "StringEquals": {
+    "bedrock-agentcore:ResourceTag/Owner": "${aws:PrincipalTag/team}"
+  }
+}
+```
+
+I verified the global form (`aws:ResourceTag`) in my own account. I used the
+service-prefixed form in a hands-on check and it was accepted, but I did **not**
+test it in my own labs, and the Service Authorization Reference I read lists
+only `aws:ResourceTag/${TagKey}` for these actions. Test it in your account
+before you rely on it. In both forms the tag key on each side is yours to
+choose, and a mismatch between the two sides (`Owner` against `team`) is a quiet
+way to get an `AccessDenied`.
 
 <a id="four-arns"></a>
 
@@ -286,6 +323,42 @@ entrar solo. Un Deny explícito sobre `TagResource` y `UntagResource` lo cerró.
 En el trabajo real el agente nunca necesita etiquetar nada. Un pipeline o una
 persona define los tags, y el rol del agente solo tiene `GetWorkloadAccessToken`
 sobre su propia identidad.
+
+### Dos formas de escribir la condición de tag
+
+La condición compara un tag del recurso con un tag del llamador. Me encontré
+dos formas de escribir el lado del recurso:
+
+```
+ recurso (workload identity)           llamador (rol IAM)
+ tag  Owner = blue                     tag  team = blue
+        |                                     |
+        v                                     v
+ "bedrock-agentcore:ResourceTag/Owner"  ==  "${aws:PrincipalTag/team}"
+        ^
+        |  forma con prefijo del servicio, aceptada en una prueba práctica
+        |
+ "aws:ResourceTag/Owner"                ==  "${aws:PrincipalTag/team}"
+        ^
+        |  forma global, la de la Service Authorization Reference,
+        |  y la que verifiqué en mi propio Lab 2
+```
+
+```json
+"Condition": {
+  "StringEquals": {
+    "bedrock-agentcore:ResourceTag/Owner": "${aws:PrincipalTag/team}"
+  }
+}
+```
+
+Verifiqué la forma global (`aws:ResourceTag`) en mi propia cuenta. Usé la forma
+con prefijo del servicio en una prueba práctica y fue aceptada, pero **no** la
+probé en mis propios labs, y la Service Authorization Reference que leí lista
+solo `aws:ResourceTag/${TagKey}` para estas acciones. Pruébala en tu cuenta
+antes de depender de ella. En ambas formas la clave del tag de cada lado la
+eliges tú, y una diferencia entre los dos lados (`Owner` contra `team`) es una
+forma silenciosa de obtener un `AccessDenied`.
 
 <a id="cuatro-arns"></a>
 
