@@ -110,15 +110,26 @@ token for an identity that is not there yet.
                                                          -> GetResourceApiKey ...
 ```
 
-**Step 1, create the identity (admin or pipeline, not the agent):**
+**Step 1, create the identity and tag it (admin or pipeline, not the agent).**
+The `agentcore` CLI (1.3.0 here) manages projects and credential providers but
+has no workload-identity or tag command, so I used the AWS CLI service
+`bedrock-agentcore-control`:
 
 ```bash
-aws bedrock-agentcore-control create-workload-identity \
-  --name my-agent --tags Project=demo,Team=red --region us-east-1
+REGION=us-east-1
 
-# change a tag later, only from an admin identity
+# create the identity with its first tags, and keep the ARN
+ARN=$(aws bedrock-agentcore-control create-workload-identity \
+  --name my-agent \
+  --tags Project=demo,Team=red \
+  --region $REGION \
+  --query workloadIdentityArn --output text)
+
+# tag it (or change a tag) later, only from an admin identity
 aws bedrock-agentcore-control tag-resource \
-  --resource-arn <identity arn> --tags Team=blue
+  --resource-arn "$ARN" \
+  --tags Team=blue \
+  --region $REGION
 ```
 
 **Step 2, create the role for the compute.** The trust policy says who may
@@ -402,15 +413,26 @@ identidad que todavía no está.
                                                          -> GetResourceApiKey ...
 ```
 
-**Paso 1, crea la identidad (admin o pipeline, no el agente):**
+**Paso 1, crea la identidad y etiquétala (admin o pipeline, no el agente).**
+El CLI `agentcore` (1.3.0 aquí) maneja proyectos y credential providers pero no
+tiene un comando de workload identity ni de tags, así que usé el servicio del
+AWS CLI `bedrock-agentcore-control`:
 
 ```bash
-aws bedrock-agentcore-control create-workload-identity \
-  --name my-agent --tags Project=demo,Team=red --region us-east-1
+REGION=us-east-1
 
-# cambiar un tag después, solo desde una identidad admin
+# crea la identidad con sus primeros tags y guarda el ARN
+ARN=$(aws bedrock-agentcore-control create-workload-identity \
+  --name my-agent \
+  --tags Project=demo,Team=red \
+  --region $REGION \
+  --query workloadIdentityArn --output text)
+
+# etiquétala (o cambia un tag) después, solo desde una identidad admin
 aws bedrock-agentcore-control tag-resource \
-  --resource-arn <arn de la identidad> --tags Team=blue
+  --resource-arn "$ARN" \
+  --tags Team=blue \
+  --region $REGION
 ```
 
 **Paso 2, crea el rol para el cómputo.** La trust policy dice quién puede
