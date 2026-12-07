@@ -8,7 +8,7 @@ excerpt:
 date: 2026-12-04
 tags: ['aws', 'agentcore', 'bedrock', 'iam', 'jwt', 'cognito', 'ai-agents', 'security', 'microcredential']
 draft: true
-updated: 2026-12-04
+updated: 2026-12-07
 ---
 
 <div class="lang-en">
@@ -18,6 +18,8 @@ Identities Demonstrated**. It is a hands-on lab assessment, not a multiple
 choice test, so reading the docs was not enough. I prepared by building each
 piece in a test account, breaking it on purpose and reading the real error
 text.
+
+My badge: [AWS Securing Agent Identities Demonstrated on Credly](https://www.credly.com/badges/8150175d-3334-4e1f-874f-2160d93137d1/public_url).
 
 This post is about the skills and what the labs showed me. It does not describe
 the assessment tasks. This is unofficial and not affiliated with AWS. The
@@ -320,6 +322,8 @@ Identities Demonstrated**. Es una evaluación práctica en laboratorio, no de
 opción múltiple, así que leer la documentación no bastaba. Me preparé
 construyendo cada pieza en una cuenta de pruebas, rompiéndola a propósito y
 leyendo el texto real de los errores.
+
+Mi insignia: [AWS Securing Agent Identities Demonstrated en Credly](https://www.credly.com/badges/8150175d-3334-4e1f-874f-2160d93137d1/public_url).
 
 Este post trata de las habilidades y de lo que me mostraron los labs. No
 describe las tareas de la evaluación. Es no oficial y no está afiliado a AWS.

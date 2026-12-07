@@ -8,7 +8,7 @@
 > ⛔ **Before posting**
 > ▸ The blog post is still `draft: true` on branch `blog/agentcore-identity-microcredential`. The link 404s until it is merged to `master` and deployed.
 > ▸ Do not add assessment tasks or wording. Talk about skills and your own labs.
-> ▸ Add your Credly badge link only if you want to share it (not in the repo).
+> ▸ Credly badge link is in both posts. Also add the credential to your LinkedIn profile (Licenses & certifications) with the same URL.
 > ▸ Unofficial, not affiliated with AWS.
 
 > 📣 **Amplification**: full bilingual write-up at https://kiquetal.dev/blog/2026-12-04-agentcore-identity-microcredential. Post on LinkedIn AND cross-post to the AWS Builder Center with the blog as canonical source.
@@ -41,6 +41,8 @@ And on detection:
 If you host the agent yourself instead of on Runtime, nothing is created for you: create the workload identity first, tag it, then give the compute role access. The post has the commands and policies.
 
 Limits, honestly: one account, one region (us-east-1), one week of CLI versions, and I did not do a timed dry run first. AWS changes this service often, so check the current docs.
+
+My badge: https://www.credly.com/badges/8150175d-3334-4e1f-874f-2160d93137d1/public_url
 
 Full write-up with diagrams, the CLI commands and policy examples:
 
@@ -76,6 +78,8 @@ Y en detección:
 Si hospedás el agente vos en lugar de usar Runtime, no se crea nada por vos: creá primero la workload identity, etiquetala y recién después dale acceso al rol del cómputo. El post tiene los comandos y las políticas.
 
 Límites, con honestidad: una cuenta, una región (us-east-1), las versiones del CLI de una semana, y no hice un simulacro cronometrado antes. AWS cambia este servicio seguido, así que revisá la documentación actual.
+
+Mi insignia: https://www.credly.com/badges/8150175d-3334-4e1f-874f-2160d93137d1/public_url
 
 Artículo completo con diagramas, los comandos del CLI y ejemplos de políticas:
 
