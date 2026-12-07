@@ -7,7 +7,7 @@ excerpt:
   es: 'Obtuve la microcredencial AWS Securing Agent Identities Demonstrated. Me preparé con mis propios labs en Amazon Bedrock AgentCore en una cuenta de pruebas, rompiendo cosas a propósito y leyendo los errores reales. Estos son los hallazgos que me sorprendieron: un token de Cognito sin aud, la etiqueta que también es la puerta, cuatro ARNs para una sola llamada, y lo que CloudTrail realmente muestra.'
 date: 2026-12-04
 tags: ['aws', 'agentcore', 'bedrock', 'iam', 'jwt', 'cognito', 'ai-agents', 'security', 'microcredential']
-draft: true
+draft: false
 updated: 2026-12-07
 ---
 
