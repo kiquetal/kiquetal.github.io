@@ -48,12 +48,13 @@ for my real values.
 | Tailscale from the signed apt repository, SSH only over Tailscale | yes |
 | SSH hardening drop-in, unattended upgrades, Docker bound to `127.0.0.1` | yes |
 | Cloudflare tunnel in Docker Compose with path rules | yes |
-| cloud-init joining Tailscale with an auth key at first boot | **no** |
-| Tagged node and the Tailscale access policy | **no** |
-| `oci compute instance launch` with `--nsg-ids` and `--user-data-file` | **no** |
+| Open port 22 for my `/32`, install Tailscale, delete the rule (Step 3) | yes |
+| cloud-init joining Tailscale at first boot, so 22 is never open | **no** (not in the main flow) |
+| Tagged node and the Tailscale access policy | **no** (not in the main flow) |
 
-The VM was built in a different order (port 22 open first, closed later). The
-untested parts are marked below. Run them once on a throwaway VM first.
+The main flow is the one I ran: port 22 open for my own address first, closed
+after Tailscale works. The untested ideas are marked as such. Run them once on a
+throwaway VM before you rely on them.
 
 <a id="picture"></a>
 
@@ -213,81 +214,44 @@ can come in), turn on the NSG, and paste your own SSH public key.
 
 ## Step 3: Tailscale as the only way in
 
-There are two ways to get Tailscale onto the VM.
-
-**Path A: open port 22 for a moment (tested).** This is how I built the real VM.
+Port 22 is closed from Step 2, and I need it for a few minutes to install
+Tailscale. So I open it for my own address only, and then remove it. This is how
+I built the real VM.
 
 ![Port 22 lifecycle: open for my IP only, install Tailscale, delete the rule, verify](/blog/2026-12-19-oracle-vm-tailscale-cloudflare-tunnel/port-22-lifecycle.png)
 
-1. Add an NSG ingress rule: TCP 22 from `<your-ip>/32` only, never `0.0.0.0/0`.
-2. SSH in with your key. Install Tailscale and apply the keys-only drop-in from Step 1.
-3. Confirm `ssh ubuntu@<vm-tailscale-ip>` works **before** touching the rule.
-4. Delete the NSG rule. Port 22 is closed again.
-5. Run the checks at the end of this step: the public IP times out and a password attempt is refused.
+**1. Open port 22 for me only.** Add an NSG ingress rule: TCP 22 from
+`<your-ip>/32`, never `0.0.0.0/0`. The image's iptables already allows 22, so
+this rule is enough.
 
-If step 3 fails, the rule is still there, so you can fix it. If Tailscale breaks
-later, repeat step 1 the same way, or use the console connection.
-
-**Path B: never open port 22 (not tested).** cloud-init installs Tailscale at
-first boot, so the VM is never reachable from the internet. The cost is that a
-failed first boot leaves no way in except Path A's rule or the console
-connection. The rest of this step describes Path B.
-
-The VM joins as a **tagged** node, so it belongs to the tailnet and not to my
-user. Two reasons:
-
-- **Key expiry.** Node keys expire after about 180 days by default and the node
-  goes offline. With no other way in, that is a lockout. Tagged devices have
-  expiry disabled by default.
-- **Least privilege.** The policy can let my devices reach the server while the
-  server cannot start connections to my devices. If the VM is compromised, it
-  cannot reach my laptop.
-
-**Access policy** (not tested). Adding rules replaces the default allow-all, so
-keep a rule for your own devices:
-
-```jsonc
-{
-  "tagOwners": { "tag:server": ["autogroup:admin"] },
-  "acls": [
-    {"action": "accept", "src": ["autogroup:member"], "dst": ["autogroup:self:*"]},
-    {"action": "accept", "src": ["autogroup:member"], "dst": ["tag:server:22"]},
-  ],
-}
-```
-
-**Auth key**: one-time (not reusable), not ephemeral, tag `tag:server`, shortest
-expiry. Anyone holding the key can add a device until it is used or expires. It
-ends up in the VM's user data, which is readable from the metadata service, so a
-short life matters.
-
-**First-boot script** (cloud-init, not tested as written). I install Tailscale
-from its signed apt repository, not by piping a script into a shell:
+**2. Install Tailscale over SSH.** I use Tailscale's signed apt repository, not a
+script piped into a shell. Apply the keys-only drop-in from Step 1 in the same
+session.
 
 ```bash
-#!/bin/bash
-set -euo pipefail
-exec > /var/log/first-boot.log 2>&1
-
-printf 'PasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin no\nX11Forwarding no\n' \
-  > /etc/ssh/sshd_config.d/10-keys-only.conf
-sshd -t && systemctl reload ssh
-
-curl -fsSL https://pkgs.tailscale.com/stable/ubuntu/noble.noarmor.gpg > /usr/share/keyrings/tailscale-archive-keyring.gpg
-curl -fsSL https://pkgs.tailscale.com/stable/ubuntu/noble.tailscale-keyring.list > /etc/apt/sources.list.d/tailscale.list
-apt-get update -q
-DEBIAN_FRONTEND=noninteractive apt-get install -y -q tailscale
-systemctl enable --now tailscaled
-tailscale up --authkey='<tskey-auth-...>' --hostname='<server-name>'
-systemctl enable --now unattended-upgrades
+curl -fsSL https://pkgs.tailscale.com/stable/ubuntu/noble.noarmor.gpg | sudo tee /usr/share/keyrings/tailscale-archive-keyring.gpg >/dev/null
+curl -fsSL https://pkgs.tailscale.com/stable/ubuntu/noble.tailscale-keyring.list | sudo tee /etc/apt/sources.list.d/tailscale.list
+sudo apt-get update && sudo apt-get install -y tailscale
+sudo tailscale up --hostname=<server-name>      # prints a login URL, open it in a browser
 ```
 
-Tailscale adds its own `ts-input` chain at the top of `INPUT`, which accepts
-traffic on `tailscale0`. So SSH over Tailscale passes before the image's other
-rules. Do not run `netfilter-persistent save` later: it would write Tailscale's
-chain into `/etc/iptables/rules.v4`.
+Change `noble` if your Ubuntu release is different. Tailscale adds its own
+`ts-input` chain at the top of `INPUT`, which accepts traffic on `tailscale0`, so
+SSH over Tailscale passes before the image's other rules. Do not run
+`netfilter-persistent save` later: it would write Tailscale's chain into
+`/etc/iptables/rules.v4`.
 
-Verify from the laptop:
+**3. Check the new path before touching the rule.** From the laptop, on Tailscale:
+
+```bash
+ssh -i ~/.ssh/<key> ubuntu@<vm-tailscale-ip> hostname
+```
+
+If this fails, the NSG rule is still there and you can fix it.
+
+**4. Delete the NSG rule.** Port 22 is closed again.
+
+**5. Verify that it is closed:**
 
 ```bash
 ssh -i ~/.ssh/<key> ubuntu@<vm-tailscale-ip> hostname                              # works
@@ -295,12 +259,26 @@ timeout 6 bash -c 'echo > /dev/tcp/<vm-public-ip>/22' && echo OPEN || echo close
 ssh -o BatchMode=yes -o ConnectTimeout=8 ubuntu@<vm-public-ip> true                # timed out
 ```
 
-In `~/.ssh/config`, use the Tailscale IP as `HostName`, not the MagicDNS name,
-so it works even when Tailscale's DNS does not.
+On the VM, `ss -ltn` should show `:22` and your service on `127.0.0.1` only, and
+`sudo iptables -S INPUT | head -3` should start with `-A INPUT -j ts-input`.
+
+If Tailscale breaks later, repeat step 1 the same way, fix it, and delete the
+rule again. The other fallback is the console connection, which needs a local
+user password set up while you still have access.
+
+In `~/.ssh/config`, use the Tailscale IP as `HostName`, not the MagicDNS name, so
+it works even when Tailscale's DNS does not.
 
 If you also run Tailscale on a Windows machine, turn on unattended mode
 (`tailscale set --unattended`). Without it, Tailscale stays disconnected after a
 reboot until someone logs in, and the machine is unreachable after a power cut.
+
+**Not in my build, and not tested:** joining Tailscale from a cloud-init script
+at first boot, so port 22 is never opened, and a tagged node with an access
+policy that lets my devices reach the server but not the server reach my
+devices. Tagged nodes also have key expiry disabled by default, which avoids a
+lockout when the node key expires after about 180 days. I list these as possible
+next steps. Test them on a throwaway VM before relying on them.
 
 <a id="tunnel"></a>
 
@@ -462,12 +440,13 @@ como `<vm-public-ip>` representan mis valores reales.
 | Tailscale desde el repositorio apt firmado, SSH solo por Tailscale | sí |
 | Archivo drop-in de SSH, actualizaciones automáticas, Docker en `127.0.0.1` | sí |
 | Túnel de Cloudflare en Docker Compose con reglas por ruta | sí |
-| cloud-init uniendo Tailscale con una auth key en el primer arranque | **no** |
-| Nodo con etiqueta y la política de acceso de Tailscale | **no** |
-| `oci compute instance launch` con `--nsg-ids` y `--user-data-file` | **no** |
+| Abrir el puerto 22 para mi `/32`, instalar Tailscale, borrar la regla (Paso 3) | sí |
+| cloud-init uniendo Tailscale en el primer arranque, para que el 22 nunca se abra | **no** (fuera del flujo principal) |
+| Nodo con etiqueta y la política de acceso de Tailscale | **no** (fuera del flujo principal) |
 
-La VM se creó en otro orden (puerto 22 abierto primero, cerrado después). Las
-partes sin probar están marcadas abajo. Pruébalas antes en una VM desechable.
+El flujo principal es el que ejecuté: puerto 22 abierto primero para mi propia
+dirección, cerrado cuando Tailscale funciona. Las ideas sin probar están
+marcadas como tales. Pruébalas en una VM desechable antes de depender de ellas.
 
 <a id="esquema"></a>
 
@@ -626,87 +605,57 @@ pega tu propia llave pública SSH.
 
 ## Paso 3: Tailscale como única entrada
 
-Hay dos formas de poner Tailscale en la VM.
-
-**Camino A: abrir el puerto 22 por un momento (probado).** Así construí la VM real.
+El puerto 22 está cerrado desde el Paso 2, y lo necesito unos minutos para
+instalar Tailscale. Entonces lo abro solo para mi propia dirección y después lo
+quito. Así construí la VM real.
 
 ![Ciclo de vida del puerto 22: abierto solo para mi IP, instalar Tailscale, borrar la regla, verificar](/blog/2026-12-19-oracle-vm-tailscale-cloudflare-tunnel/port-22-lifecycle.png)
 
-1. Agrega una regla de entrada al NSG: TCP 22 desde `<your-ip>/32` únicamente, nunca `0.0.0.0/0`.
-2. Entra por SSH con tu llave. Instala Tailscale y aplica el drop-in de solo llaves del Paso 1.
-3. Confirma que `ssh ubuntu@<vm-tailscale-ip>` funciona **antes** de tocar la regla.
-4. Borra la regla del NSG. El puerto 22 vuelve a estar cerrado.
-5. Ejecuta las verificaciones al final de este paso: la IP pública da timeout y un intento con contraseña es rechazado.
+**1. Abrir el puerto 22 solo para mí.** Agrega una regla de entrada al NSG: TCP 22
+desde `<your-ip>/32`, nunca `0.0.0.0/0`. El iptables de la imagen ya permite el
+22, así que esta regla basta.
 
-Si falla el punto 3, la regla sigue ahí y puedes arreglarlo. Si Tailscale se
-rompe después, repite el punto 1 igual, o usa la console connection.
-
-**Camino B: nunca abrir el puerto 22 (sin probar).** cloud-init instala
-Tailscale en el primer arranque, así la VM nunca es alcanzable desde internet. El
-costo es que un primer arranque fallido no deja entrada, salvo la regla del
-Camino A o la console connection. El resto de este paso describe el Camino B.
-
-La VM se une como nodo **con etiqueta** (tag), así pertenece a la tailnet y no a
-mi usuario. Dos razones:
-
-- **Expiración de llave.** Las llaves de nodo expiran a los ~180 días por
-  defecto y el nodo queda sin conexión. Sin otra entrada, eso es quedarse
-  fuera. Los dispositivos con etiqueta tienen la expiración desactivada.
-- **Mínimo privilegio.** La política puede dejar que mis dispositivos lleguen al
-  servidor sin que el servidor inicie conexiones hacia ellos. Si la VM se
-  compromete, no alcanza mi laptop.
-
-**Política de acceso** (sin probar). Agregar reglas reemplaza el permitir-todo
-por defecto, así que conserva una regla para tus propios dispositivos:
-
-```jsonc
-{
-  "tagOwners": { "tag:server": ["autogroup:admin"] },
-  "acls": [
-    {"action": "accept", "src": ["autogroup:member"], "dst": ["autogroup:self:*"]},
-    {"action": "accept", "src": ["autogroup:member"], "dst": ["tag:server:22"]},
-  ],
-}
-```
-
-**Auth key**: de un solo uso (no reutilizable), no efímera, etiqueta
-`tag:server`, expiración lo más corta posible. Quien tenga la llave puede agregar
-un dispositivo hasta que se use o expire. Termina en el user data de la VM, que
-se puede leer desde el servicio de metadatos, así que la vida corta importa.
-
-**Script de primer arranque** (cloud-init, sin probar tal cual). Instalo
-Tailscale desde su repositorio apt firmado, no enviando un script a un shell:
+**2. Instalar Tailscale por SSH.** Uso el repositorio apt firmado de Tailscale,
+no un script enviado a un shell. Aplica en la misma sesión el drop-in de solo
+llaves del Paso 1.
 
 ```bash
-#!/bin/bash
-set -euo pipefail
-exec > /var/log/first-boot.log 2>&1
-
-printf 'PasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin no\nX11Forwarding no\n' \
-  > /etc/ssh/sshd_config.d/10-keys-only.conf
-sshd -t && systemctl reload ssh
-
-curl -fsSL https://pkgs.tailscale.com/stable/ubuntu/noble.noarmor.gpg > /usr/share/keyrings/tailscale-archive-keyring.gpg
-curl -fsSL https://pkgs.tailscale.com/stable/ubuntu/noble.tailscale-keyring.list > /etc/apt/sources.list.d/tailscale.list
-apt-get update -q
-DEBIAN_FRONTEND=noninteractive apt-get install -y -q tailscale
-systemctl enable --now tailscaled
-tailscale up --authkey='<tskey-auth-...>' --hostname='<server-name>'
-systemctl enable --now unattended-upgrades
+curl -fsSL https://pkgs.tailscale.com/stable/ubuntu/noble.noarmor.gpg | sudo tee /usr/share/keyrings/tailscale-archive-keyring.gpg >/dev/null
+curl -fsSL https://pkgs.tailscale.com/stable/ubuntu/noble.tailscale-keyring.list | sudo tee /etc/apt/sources.list.d/tailscale.list
+sudo apt-get update && sudo apt-get install -y tailscale
+sudo tailscale up --hostname=<server-name>      # imprime una URL de login, ábrela en el navegador
 ```
 
-Tailscale agrega su propia cadena `ts-input` al inicio de `INPUT`, que acepta el
-tráfico en `tailscale0`. Así SSH por Tailscale pasa antes que las otras reglas
-de la imagen. No ejecutes `netfilter-persistent save` después: escribiría la
-cadena de Tailscale en `/etc/iptables/rules.v4`.
+Cambia `noble` si tu versión de Ubuntu es otra. Tailscale agrega su propia cadena
+`ts-input` al inicio de `INPUT`, que acepta el tráfico en `tailscale0`, así que
+SSH por Tailscale pasa antes que las otras reglas de la imagen. No ejecutes
+`netfilter-persistent save` después: escribiría la cadena de Tailscale en
+`/etc/iptables/rules.v4`.
 
-Verifica desde la laptop:
+**3. Comprobar el nuevo camino antes de tocar la regla.** Desde la laptop, con Tailscale:
+
+```bash
+ssh -i ~/.ssh/<key> ubuntu@<vm-tailscale-ip> hostname
+```
+
+Si falla, la regla del NSG sigue ahí y puedes arreglarlo.
+
+**4. Borrar la regla del NSG.** El puerto 22 vuelve a estar cerrado.
+
+**5. Verificar que está cerrado:**
 
 ```bash
 ssh -i ~/.ssh/<key> ubuntu@<vm-tailscale-ip> hostname                              # funciona
 timeout 6 bash -c 'echo > /dev/tcp/<vm-public-ip>/22' && echo OPEN || echo closed  # closed
 ssh -o BatchMode=yes -o ConnectTimeout=8 ubuntu@<vm-public-ip> true                # timeout
 ```
+
+En la VM, `ss -ltn` debe mostrar `:22` y tu servicio solo en `127.0.0.1`, y
+`sudo iptables -S INPUT | head -3` debe empezar con `-A INPUT -j ts-input`.
+
+Si Tailscale se rompe después, repite el punto 1 igual, arregla y borra la regla
+otra vez. El otro respaldo es la console connection, que necesita la contraseña
+de un usuario local configurada mientras aún tienes acceso.
 
 En `~/.ssh/config`, usa la IP de Tailscale como `HostName`, no el nombre
 MagicDNS, para que funcione aunque el DNS de Tailscale no lo haga.
@@ -715,6 +664,14 @@ Si además usas Tailscale en una máquina Windows, activa el modo desatendido
 (`tailscale set --unattended`). Sin él, Tailscale queda desconectado tras un
 reinicio hasta que alguien inicia sesión, y la máquina es inalcanzable después de
 un corte de luz.
+
+**No está en mi build y no lo probé:** unir Tailscale desde un script cloud-init
+en el primer arranque, para que el puerto 22 nunca se abra, y un nodo con
+etiqueta (tag) y una política de acceso que deja a mis dispositivos llegar al
+servidor pero no al servidor llegar a mis dispositivos. Los nodos con etiqueta
+también tienen la expiración de llave desactivada por defecto, lo que evita
+quedarse fuera cuando la llave del nodo expira a los ~180 días. Los dejo como
+posibles siguientes pasos. Pruébalos en una VM desechable antes de depender de ellos.
 
 <a id="tunel"></a>
 
