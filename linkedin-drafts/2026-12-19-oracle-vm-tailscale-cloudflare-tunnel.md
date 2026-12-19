@@ -27,11 +27,11 @@ What I did, coming from AWS. 👇
 
 ▸ A CLOUDFLARE TUNNEL for the public part. cloudflared connects outbound, and path rules publish only the public pages. /dashboard and /socket.io get a 404 at Cloudflare, before they reach the VM.
 
-Three things that surprised me coming from AWS:
+▸ THE CRITICAL LINE: inside a container, localhost is the container itself. http://localhost:3001 works on the host but fails from cloudflared in Docker Compose. Target the service name instead: http://app:3001.
+
+Two more things that surprised me coming from AWS:
 
 ▸ Oracle ADDS the security list and the NSG: a packet passes if either allows it. In AWS both must allow. So the security list has to be empty.
-
-▸ Inside a container, localhost is the container. cloudflared in Docker Compose must target the service name, not localhost.
 
 ▸ A published Docker port bypasses iptables. Write 127.0.0.1:3001:3001, never just 3001:3001.
 
@@ -58,11 +58,11 @@ Lo que hice, viniendo de AWS. 👇
 
 ▸ UN TÚNEL DE CLOUDFLARE para la parte pública. cloudflared se conecta hacia afuera, y las reglas de ruta publican solo las páginas públicas. /dashboard y /socket.io reciben 404 en Cloudflare, antes de llegar a la VM.
 
-Tres cosas que me sorprendieron viniendo de AWS:
+▸ LA LÍNEA CRÍTICA: dentro de un contenedor, localhost es el propio contenedor. http://localhost:3001 funciona en el host pero falla desde cloudflared en Docker Compose. Apuntá al nombre del servicio: http://app:3001.
+
+Dos cosas más que me sorprendieron viniendo de AWS:
 
 ▸ Oracle SUMA la security list y el NSG: un paquete pasa si cualquiera lo permite. En AWS deben permitirlo ambos. Por eso la security list tiene que estar vacía.
-
-▸ Dentro de un contenedor, localhost es el contenedor. cloudflared en Docker Compose debe apuntar al nombre del servicio, no a localhost.
 
 ▸ Un puerto publicado de Docker se salta iptables. Escribí 127.0.0.1:3001:3001, nunca solo 3001:3001.
 
