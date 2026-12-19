@@ -6,7 +6,7 @@
 > ⚠️ **LinkedIn formatting rule**: LinkedIn does NOT support Markdown and collapses single line breaks. Everything below the "READY TO POST" marker uses a BLANK LINE between every block and `▸` as manual bullets. Copy it verbatim, keep the blank lines, do not re-wrap.
 
 > ⛔ **Before posting**
-> ▸ The blog post is still `draft: true` on branch `blog/agentcore-identity-microcredential`. The link 404s until it is merged to `master` and deployed.
+> ▸ The blog post is published (`draft: false`, merged to `master`, link checked on 19 Dec 2026). Safe to post.
 > ▸ Do not add assessment tasks or wording. Talk about skills and your own labs.
 > ▸ Credly badge link is in both posts. Also add the credential to your LinkedIn profile (Licenses & certifications) with the same URL.
 > ▸ Unofficial, not affiliated with AWS.
