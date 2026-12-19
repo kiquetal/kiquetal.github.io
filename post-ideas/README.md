@@ -1,0 +1,43 @@
+# Post ideas
+
+Working list of future blog posts. This folder is outside `src/` and `public/`, so
+it is not part of the site. The repo is public: write topics and angles only. No
+real hostnames, IPs, tunnel IDs, tokens, account IDs or user counts.
+
+Status values: `idea`, `branch started`, `draft`, `published`.
+
+## Queue
+
+| # | Working title | Status | Angle | Source material |
+|---|---|---|---|---|
+| 0 | A server with no open ports: keys-only SSH, Tailscale and a Cloudflare tunnel on an Oracle free VM | draft | Branch `blog/oracle-vm-tailscale-cloudflare-tunnel`, not merged yet | `hosting-on-ser8/oracle-secure-vm-tailscale.md`, `cloudflare-tunnel-host-vs-docker.md` |
+| 1 | Running a Windows 11 mini PC as a home server: OpenSSH, WSL2 and Tailscale | idea | Windows-specific traps and one real incident (a power cut left Tailscale offline until unattended mode was on). Does not repeat the generic keys-only part of post 0 | `hosting-on-ser8/passwordless-ssh.md` |
+| 2 | The tunnel is the bottleneck, not the machine | idea | Move the API from a laptop to a home server and load test it. Direct to the server it handled thousands of requests per second. Through Cloudflare and the tunnel one client reached tens. One tunnel per machine | Rodamos `docs/arch-to-know.md` sections 10 and 11 |
+| 3 | Who watches the server: Uptime Kuma and Beszel on a second machine | idea | Public status page, network probes, hub and agent bound to the Tailscale IP only. Links back to post 0 for the VM setup | Rodamos `docs/monitoring.md`, `docs/beszel-pattern.md` |
+| 4 | Web Push with only JDK crypto | idea | RFC 8291 and 8292, the RFC test vector, an SSRF guard that accepts only real push services | Rodamos `docs/plan.md`, API code |
+| 5 | Privacy decisions for a live location map | idea | A short delay and rounding on the public map. Why "hide the first km" was dropped: it guesses where someone lives | Rodamos `docs/plan.md` decisions of 14 Dec |
+| 6 | Cloudflare Access in front of an admin path | idea | Protect `/admin` without a VPN | Rodamos `docs/arch-to-know.md` section 6 |
+| 7 | Follow-up to post 0: testing what I had not tested | idea | Tagged-node policy and the cloud-init path on a throwaway VM, with real results. Update the "not tested" rows | Post 0, Tailscale admin access needed |
+
+Suggested order after post 0: 1, then 2, then 3. Post 3 links to post 0.
+
+## Notes to keep
+
+- **Windows OpenSSH and `KbdInteractiveAuthentication`.** Microsoft's docs list it
+  as not available on Windows, and say the only authentication methods are
+  `password` and `publickey`. My notes tell me to set it to `no` on Windows. Check
+  on the real machine before writing it in a post. Source:
+  https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_server_configuration
+- **`AllowUsers` on Windows.** Microsoft says account names must be lowercase. My
+  notes say to use the exact `whoami` name. Test before publishing.
+- **WSL idle shutdown.** `.wslconfig` has `instanceIdleTimeout` (default 15000 ms,
+  `-1` disables) and, on Windows 11, `vmIdleTimeout` (default 60000 ms). Systemd in
+  WSL is `[boot] systemd=true` in `/etc/wsl.conf`. Source:
+  https://learn.microsoft.com/en-us/windows/wsl/wsl-config
+- **Default SSH shell on Windows.** It is `cmd.exe`. The `DefaultShell` registry
+  value changes it for the server. I used `RemoteCommand wsl -d Ubuntu` on one
+  client alias instead, so scripts that expect cmd keep working.
+- **Checklist for every post, from post 0:** a decision record at the top, a threat
+  model ("what this protects against, and what it does not"), a "why not X" table,
+  a fact-check section with links, tested and untested parts labeled, and
+  placeholders for every real value.
