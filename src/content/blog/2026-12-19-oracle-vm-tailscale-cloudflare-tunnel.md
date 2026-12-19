@@ -358,6 +358,8 @@ two rules with the same hostname:
 ^/api/(entry-page$|status-page/)
 ```
 
+![Tunnel path rules: matching paths go through the tunnel, everything else gets a 404 at Cloudflare](/blog/2026-12-19-oracle-vm-tailscale-cloudflare-tunnel/tunnel-path-rules.png)
+
 To find the paths the public part needs, open it in a browser and list
 everything it loads in the network tab. Allow those prefixes and nothing else.
 Then check the dangerous ones are **not** covered: admin pages, the login or
@@ -769,6 +771,8 @@ reglas con el mismo hostname:
 ^/($|status/|assets/|upload/|icon|favicon)
 ^/api/(entry-page$|status-page/)
 ```
+
+![Reglas de ruta del túnel: las rutas que coinciden pasan por el túnel, el resto recibe 404 en Cloudflare](/blog/2026-12-19-oracle-vm-tailscale-cloudflare-tunnel/tunnel-path-rules.png)
 
 Para encontrar las rutas que necesita la parte pública, ábrela en el navegador y
 lista todo lo que carga en la pestaña de red. Permite esos prefijos y nada más.
