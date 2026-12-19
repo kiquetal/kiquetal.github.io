@@ -15,27 +15,23 @@
 ---
 ## ✅ READY TO POST — English (copy verbatim, keep blank lines)
 
-I put a small service on an Oracle Cloud Always Free VM and made it a server nobody on the internet can connect to. It still serves one public page. 🧵
+A scan of my server just times out. No open port, no password login, and it still serves a public page. 🧵
 
-What I did, coming from AWS. 👇
+It is an Oracle Cloud Always Free VM. I come from AWS, so these are the things that surprised me. 👇
 
-▸ NO PASSWORD LOGIN. SSH accepts keys only. Installing a key does not turn passwords off. You must set PasswordAuthentication no AND KbdInteractiveAuthentication no, and check with sshd -T, because on Ubuntu the first value found wins and cloud-init can override you.
+▸ KEYS ONLY IS NOT AUTOMATIC. Installing an SSH key does not turn passwords off. Set PasswordAuthentication no AND KbdInteractiveAuthentication no, then check with sshd -T. On Ubuntu the first value found wins, and cloud-init can override yours.
 
-▸ NO INBOUND PORT. Empty security list plus an NSG with no inbound TCP or UDP. Oracle drops the packet silently, so a scan just times out.
-
-▸ TAILSCALE IS THE WAY IN. I open port 22 for my own IP only, install Tailscale, confirm SSH works over it, then delete the rule.
-
-▸ A CLOUDFLARE TUNNEL for the public part. cloudflared connects outbound, and path rules publish only the public pages. /dashboard and /socket.io get a 404 at Cloudflare, before they reach the VM.
+▸ ORACLE ADDS THE SECURITY LIST AND THE NSG. A packet passes if either allows it. In AWS both must allow. So the security list has to be empty. Then Oracle drops everything silently and a scan just times out.
 
 ▸ THE CRITICAL LINE: inside a container, localhost is the container itself. http://localhost:3001 works on the host but fails from cloudflared in Docker Compose. Target the service name instead: http://app:3001.
 
-Two more things that surprised me coming from AWS:
-
-▸ Oracle ADDS the security list and the NSG: a packet passes if either allows it. In AWS both must allow. So the security list has to be empty.
-
 ▸ A published Docker port bypasses iptables. Write 127.0.0.1:3001:3001, never just 3001:3001.
 
-Honest limits: the open-22-then-delete path is what I ran. Joining Tailscale from cloud-init at first boot, so port 22 is never open, and the Tailscale access policy are written down but untested. The post labels them.
+How I get in: I open port 22 for my own IP only, install Tailscale, check that SSH works over it, then delete the rule. Visitors reach only the public pages, through a Cloudflare tunnel with path rules. /dashboard gets a 404 at Cloudflare, before it reaches the VM.
+
+"No open ports" is a claim about the network. It does not cover a bug in the app the tunnel publishes, a stolen laptop, or my Tailscale, Cloudflare and Oracle accounts. The post has the full table.
+
+Tested: open 22 for my IP, install Tailscale, delete the rule. Not tested: cloud-init at first boot and the Tailscale access policy.
 
 Full write-up with diagrams, commands and a test script:
 
@@ -46,27 +42,23 @@ Full write-up with diagrams, commands and a test script:
 ---
 ## ✅ READY TO POST — Español (copiar tal cual, mantener líneas en blanco)
 
-Puse un servicio pequeño en una VM Always Free de Oracle Cloud y lo dejé como un servidor al que nadie en internet puede conectarse. Aun así sirve una página pública. 🧵
+Un escaneo a mi servidor solo da timeout. Sin puerto abierto, sin login por contraseña, y aun así sirve una página pública. 🧵
 
-Lo que hice, viniendo de AWS. 👇
+Es una VM Always Free de Oracle Cloud. Vengo de AWS, así que estas son las cosas que me sorprendieron. 👇
 
-▸ SIN LOGIN POR CONTRASEÑA. SSH acepta solo llaves. Instalar una llave no apaga las contraseñas. Hay que poner PasswordAuthentication no Y KbdInteractiveAuthentication no, y verificar con sshd -T, porque en Ubuntu gana el primer valor encontrado y cloud-init puede pisarte.
+▸ SOLO LLAVES NO ES AUTOMÁTICO. Instalar una llave SSH no apaga las contraseñas. Poné PasswordAuthentication no Y KbdInteractiveAuthentication no, y verificá con sshd -T. En Ubuntu gana el primer valor encontrado, y cloud-init puede pisar el tuyo.
 
-▸ SIN PUERTO DE ENTRADA. Security list vacía más un NSG sin TCP ni UDP de entrada. Oracle descarta el paquete en silencio, así que un escaneo solo da timeout.
-
-▸ TAILSCALE ES LA ENTRADA. Abro el puerto 22 solo para mi IP, instalo Tailscale, confirmo que SSH funciona por ahí y borro la regla.
-
-▸ UN TÚNEL DE CLOUDFLARE para la parte pública. cloudflared se conecta hacia afuera, y las reglas de ruta publican solo las páginas públicas. /dashboard y /socket.io reciben 404 en Cloudflare, antes de llegar a la VM.
+▸ ORACLE SUMA LA SECURITY LIST Y EL NSG. Un paquete pasa si cualquiera lo permite. En AWS deben permitirlo ambos. Por eso la security list tiene que estar vacía. Entonces Oracle descarta todo en silencio y un escaneo solo da timeout.
 
 ▸ LA LÍNEA CRÍTICA: dentro de un contenedor, localhost es el propio contenedor. http://localhost:3001 funciona en el host pero falla desde cloudflared en Docker Compose. Apuntá al nombre del servicio: http://app:3001.
 
-Dos cosas más que me sorprendieron viniendo de AWS:
-
-▸ Oracle SUMA la security list y el NSG: un paquete pasa si cualquiera lo permite. En AWS deben permitirlo ambos. Por eso la security list tiene que estar vacía.
-
 ▸ Un puerto publicado de Docker se salta iptables. Escribí 127.0.0.1:3001:3001, nunca solo 3001:3001.
 
-Límites, con honestidad: el camino de abrir el 22 y luego borrar la regla es el que ejecuté. Unir Tailscale desde cloud-init en el primer arranque, para que el 22 nunca se abra, y la política de acceso de Tailscale están escritos pero sin probar. El post lo indica.
+Cómo entro: abro el puerto 22 solo para mi propia IP, instalo Tailscale, compruebo que SSH funciona por ahí y borro la regla. Los visitantes llegan solo a las páginas públicas, por un túnel de Cloudflare con reglas de ruta. /dashboard recibe 404 en Cloudflare, antes de llegar a la VM.
+
+"Sin puertos abiertos" es una afirmación sobre la red. No cubre un bug en la app que publica el túnel, una laptop robada, ni mis cuentas de Tailscale, Cloudflare y Oracle. El post tiene la tabla completa.
+
+Probado: abrir el 22 para mi IP, instalar Tailscale, borrar la regla. Sin probar: cloud-init en el primer arranque y la política de acceso de Tailscale.
 
 Texto completo con diagramas, comandos y un script de prueba:
 
