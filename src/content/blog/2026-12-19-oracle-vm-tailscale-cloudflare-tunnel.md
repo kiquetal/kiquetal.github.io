@@ -46,6 +46,7 @@ for my real values.
 - [What this protects against, and what it does not](#threats)
 - [Why Tailscale, and not something else](#why-not)
 - [Traps](#traps)
+- [Fact-check & resources](#fact-check)
 
 <a id="tested"></a>
 
@@ -190,7 +191,7 @@ Do this **before** any VM exists.
 
 | Direction | Address | Protocol | Why |
 |---|---|---|---|
-| Ingress | `0.0.0.0/0` | ICMP type 3 code 4 | Path MTU discovery. Without it, large packets can stall silently |
+| Ingress | `0.0.0.0/0` | ICMP type 3 code 4 | Path MTU discovery. Oracle's docs call this rule critical when stateless rules are used, and the default security list includes it. I keep it as a precaution with stateful rules |
 | Egress | `0.0.0.0/0` | all | Tailscale, updates, Docker Hub, the tunnel |
 
 Both are stateful. No TCP or UDP inbound, ever. The same with the CLI (these
@@ -451,12 +452,67 @@ one compromised account does not give access to both paths.
 | Locked out | Tailscale down or its key expired | Add a temporary NSG ingress rule for `<your-ip>/32` on TCP 22, fix, then delete it. Or use the console connection |
 
 Other free-tier points: Always Free resources exist only in the **home region**
-and the home region cannot be changed. Oracle may reclaim a VM idle for 7 days.
+so check which region is your home region before you create the VM. Oracle may reclaim a VM idle for 7 days.
 Set a budget alert at 1% so any spending is visible.
 
 The idea is the same on AWS: nothing inbound at the cloud firewall, every
 connection starts from the VM, and the way in is an identity-checked overlay
 (Tailscale, or SSM Session Manager on AWS) instead of an open port.
+
+<a id="fact-check"></a>
+
+## Fact-check & resources
+
+Checked against the vendors' documentation on 19 Dec 2026. Where the docs do not
+cover a claim, the next section says so.
+
+- Security lists and NSGs are added together: the rules that apply to a VNIC are
+  "the union" of its subnet's security lists and its NSGs, and a packet is allowed
+  if any rule allows it. Rules are stateful by default. The ICMP type 3 code 4
+  rule is called critical when stateless rules are used. The default security list
+  has no ping rule — [Oracle: Security Rules](https://docs.oracle.com/en-us/iaas/Content/Network/Concepts/securityrules.htm)
+- Always Free compute is in the home region. `VM.Standard.A1.Flex` is 1,500 OCPU
+  hours and 9,000 GB hours a month, which is 2 OCPUs and 12 GB. An instance is
+  idle, and may be reclaimed, if over 7 days CPU (95th percentile) and network are
+  under 20%, and memory too on A1 — [Oracle: Always Free Resources](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm)
+- OCI Bastion gives restricted, time-limited access to targets without public
+  endpoints, is tied to one VCN, and its managed SSH sessions need the Oracle
+  Cloud Agent Bastion plugin — [Oracle: Bastion Overview](https://docs.oracle.com/en-us/iaas/Content/Bastion/Concepts/bastionoverview.htm)
+- Tagged devices have key expiry disabled by default — [Tailscale: Tagged Nodes No Longer Require Key Renewal](https://tailscale.com/blog/tagged-key-expiry)
+- The default node key expiry for new tailnets is 180 days — [Tailscale: Key expiry](https://tailscale.com/docs/features/access-control/key-expiry)
+- Windows unattended mode keeps Tailscale running after the user logs out or the
+  device restarts — [Tailscale: Run unattended](https://tailscale.com/docs/how-to/run-unattended)
+- `cloudflared` needs outbound access to Cloudflare on port 7844 (UDP for QUIC,
+  TCP for HTTP/2) and no inbound rule — [Cloudflare: Tunnel with firewall](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/configure-tunnels/tunnel-with-firewall/)
+- A tunnel's ingress rules must end with a catch-all rule, such as
+  `http_status:404` — [Cloudflare: Configuration file](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/local-management/configuration-file/)
+- For `sshd_config`, the first obtained value of a keyword is used —
+  [OpenBSD: sshd_config(5)](https://man.openbsd.org/sshd_config)
+- Docker routes published-port traffic in the `nat` table, before the `INPUT`
+  chain that ufw uses, so it ignores those firewall rules — [Docker: Packet filtering and firewalls](https://docs.docker.com/engine/network/packet-filtering-firewalls/)
+- A published port with no address, such as `-p 8080:80`, is available on all host
+  addresses. On a user-defined bridge network (the kind Compose creates),
+  containers resolve each other by name — [Docker: Bridge network driver](https://docs.docker.com/engine/network/drivers/bridge/)
+
+**Not covered by the docs I checked, so these come from my own VM:**
+
+- That Ubuntu reads `sshd_config.d` drop-ins at the top of `sshd_config`, so a
+  file named `10-...` wins over `50-cloud-init.conf`. The docs say the first value
+  wins. I confirmed the resulting values with `sshd -T` on the real VM.
+- The `ts-input` chain Tailscale puts at the top of `INPUT` on Linux. I saw it on
+  the VM. Tailscale's GitHub issues discuss it, but I found no page in its docs.
+- That path rules in a remotely managed tunnel match as regular expressions, and
+  how `/status/../dashboard` and `%2e%2e` reach the app. I tested this against my
+  own tunnel. The results depend on the app, so test your own.
+- The Docker embedded DNS address `127.0.0.11`. Docs describe name resolution on
+  user-defined networks, and the address comes from a container's resolver setup.
+
+One point to check on your side: the Always Free limits and the idle thresholds
+change. Oracle's Always Free page said 2 OCPUs and 12 GB when I checked, and some
+older write-ups still say 4 OCPUs and 24 GB.
+
+*No account IDs, OCIDs, public IPs, tunnel IDs, tokens or auth keys appear in this
+post. Names in angle brackets are placeholders.*
 
 </div>
 
@@ -496,6 +552,7 @@ como `<vm-public-ip>` representan mis valores reales.
 - [Contra qué protege esto, y contra qué no](#amenazas)
 - [Por qué Tailscale, y no otra cosa](#por-que-no)
 - [Trampas](#trampas)
+- [Verificación de datos y recursos](#verificacion)
 
 <a id="probado"></a>
 
@@ -639,7 +696,7 @@ Hazlo **antes** de que exista cualquier VM.
 
 | Dirección | Dirección IP | Protocolo | Por qué |
 |---|---|---|---|
-| Entrada | `0.0.0.0/0` | ICMP tipo 3 código 4 | Path MTU discovery. Sin esto, los paquetes grandes pueden detenerse en silencio |
+| Entrada | `0.0.0.0/0` | ICMP tipo 3 código 4 | Path MTU discovery. La documentación de Oracle llama crítica a esta regla cuando se usan reglas stateless, y la security list por defecto la incluye. La mantengo como precaución con reglas stateful |
 | Salida | `0.0.0.0/0` | todo | Tailscale, actualizaciones, Docker Hub, el túnel |
 
 Ambas son stateful. Ningún TCP o UDP entrante, nunca. Lo mismo con la CLI (estas
@@ -902,12 +959,73 @@ así una cuenta comprometida no da acceso a ambos caminos.
 | Te quedaste fuera | Tailscale caído o su llave expiró | Agrega una regla temporal de entrada al NSG para `<your-ip>/32` en TCP 22, arregla y bórrala. O usa la console connection |
 
 Otros puntos del plan gratis: los recursos Always Free existen solo en la
-**región principal** (home region), y esta no se puede cambiar. Oracle puede
+**región principal** (home region), así que revisa cuál es antes de crear la VM. Oracle puede
 reclamar una VM inactiva por 7 días. Crea una alerta de presupuesto al 1% para
 ver cualquier gasto.
 
 La idea es la misma en AWS: nada de entrada en el firewall de la nube, toda
 conexión la inicia la VM, y la entrada es una red superpuesta con identidad
 (Tailscale, o SSM Session Manager en AWS) en vez de un puerto abierto.
+
+<a id="verificacion"></a>
+
+## Verificación de datos y recursos
+
+Verificado contra la documentación de los proveedores el 19 de diciembre de 2026.
+Donde la documentación no cubre una afirmación, la siguiente sección lo dice.
+
+- Las security lists y los NSG se suman: las reglas que aplican a una VNIC son
+  "la unión" de las security lists de su subred y sus NSG, y un paquete se permite
+  si cualquier regla lo permite. Las reglas son stateful por defecto. La regla
+  ICMP tipo 3 código 4 se llama crítica cuando se usan reglas stateless. La
+  security list por defecto no tiene regla de ping — [Oracle: Security Rules](https://docs.oracle.com/en-us/iaas/Content/Network/Concepts/securityrules.htm)
+- El cómputo Always Free está en la región principal. `VM.Standard.A1.Flex` son
+  1.500 horas de OCPU y 9.000 horas de GB al mes, o sea 2 OCPU y 12 GB. Una
+  instancia está inactiva, y puede ser reclamada, si en 7 días la CPU (percentil
+  95) y la red están bajo 20%, y la memoria también en A1 — [Oracle: Always Free Resources](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm)
+- OCI Bastion da acceso restringido y limitado en el tiempo a destinos sin
+  endpoints públicos, está ligado a una sola VCN, y sus sesiones SSH administradas
+  necesitan el plugin Bastion del Oracle Cloud Agent — [Oracle: Bastion Overview](https://docs.oracle.com/en-us/iaas/Content/Bastion/Concepts/bastionoverview.htm)
+- Los dispositivos con etiqueta tienen la expiración de llave desactivada por
+  defecto — [Tailscale: Tagged Nodes No Longer Require Key Renewal](https://tailscale.com/blog/tagged-key-expiry)
+- La expiración por defecto de la llave de nodo en tailnets nuevas es de 180 días —
+  [Tailscale: Key expiry](https://tailscale.com/docs/features/access-control/key-expiry)
+- El modo desatendido de Windows mantiene Tailscale en marcha cuando el usuario
+  cierra sesión o el equipo se reinicia — [Tailscale: Run unattended](https://tailscale.com/docs/how-to/run-unattended)
+- `cloudflared` necesita acceso saliente a Cloudflare por el puerto 7844 (UDP para
+  QUIC, TCP para HTTP/2) y ninguna regla de entrada — [Cloudflare: Tunnel with firewall](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/configure-tunnels/tunnel-with-firewall/)
+- Las reglas ingress de un túnel deben terminar con una regla comodín, como
+  `http_status:404` — [Cloudflare: Configuration file](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/local-management/configuration-file/)
+- En `sshd_config`, se usa el primer valor obtenido de una palabra clave —
+  [OpenBSD: sshd_config(5)](https://man.openbsd.org/sshd_config)
+- Docker enruta el tráfico de puertos publicados en la tabla `nat`, antes de la
+  cadena `INPUT` que usa ufw, así que ignora esas reglas — [Docker: Packet filtering and firewalls](https://docs.docker.com/engine/network/packet-filtering-firewalls/)
+- Un puerto publicado sin dirección, como `-p 8080:80`, queda disponible en todas
+  las direcciones del host. En una red bridge definida por el usuario (la que crea
+  Compose), los contenedores se resuelven por nombre — [Docker: Bridge network driver](https://docs.docker.com/engine/network/drivers/bridge/)
+
+**No cubierto por la documentación que revisé, así que viene de mi propia VM:**
+
+- Que Ubuntu lee los drop-ins de `sshd_config.d` al inicio de `sshd_config`, así
+  que un archivo llamado `10-...` gana sobre `50-cloud-init.conf`. La
+  documentación dice que gana el primer valor. Confirmé los valores resultantes con
+  `sshd -T` en la VM real.
+- La cadena `ts-input` que Tailscale pone al inicio de `INPUT` en Linux. La vi en
+  la VM. Los issues de GitHub de Tailscale hablan de ella, pero no encontré una
+  página en su documentación.
+- Que las reglas de ruta de un túnel administrado remotamente coinciden como
+  expresiones regulares, y cómo `/status/../dashboard` y `%2e%2e` llegan a la app.
+  Lo probé contra mi propio túnel. Los resultados dependen de la app, así que
+  prueba la tuya.
+- La dirección del DNS embebido de Docker, `127.0.0.11`. La documentación describe
+  la resolución de nombres en redes definidas por el usuario, y la dirección sale
+  de la configuración del resolver de un contenedor.
+
+Un punto a revisar por tu cuenta: los límites de Always Free y los umbrales de
+inactividad cambian. La página de Always Free de Oracle decía 2 OCPU y 12 GB
+cuando la revisé, y algunos artículos más viejos aún dicen 4 OCPU y 24 GB.
+
+*Ningún ID de cuenta, OCID, IP pública, ID de túnel, token ni auth key aparece en
+este post. Los nombres entre corchetes angulares son marcadores.*
 
 </div>
