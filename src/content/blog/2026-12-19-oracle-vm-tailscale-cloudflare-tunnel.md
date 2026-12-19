@@ -36,6 +36,7 @@ for my real values.
 - [Step 3: Tailscale as the only way in](#tailscale)
 - [Step 4: Cloudflare tunnel for the public part](#tunnel)
 - [Test it from outside](#test)
+- [What this protects against, and what it does not](#threats)
 - [Traps](#traps)
 
 <a id="tested"></a>
@@ -379,6 +380,32 @@ To read back what Cloudflare saved:
 docker logs <cloudflared-container> 2>&1 | grep "Updated to new configuration" | tail -1
 ```
 
+<a id="threats"></a>
+
+## What this protects against, and what it does not
+
+"No open ports" is a claim about the network. It says nothing about the other
+ways in.
+
+| Threat | Covered? | Why |
+|---|---|---|
+| Internet scans and probes of the VM's ports | Yes | No inbound rule allows any TCP or UDP port. Oracle drops the packets, so a scan times out |
+| SSH password guessing | Yes | Keys only. `sshd -T` shows passwords off, and port 22 is not reachable from the internet anyway |
+| Someone reaches the admin pages through the tunnel | Mostly | Path rules return 404 at Cloudflare. The `../` edge case reaches the app, so the app must answer safely |
+| A bug in the public part of the app | **No** | The tunnel exposes those paths on purpose. Keep the app updated and publish as few paths as possible |
+| Stolen laptop with the SSH key and Tailscale logged in | **No** | The key and the network path are both on that machine. Protect the key with a passphrase, and remove the device in the Tailscale admin console if it is lost |
+| Compromised Tailscale account | Partly | An attacker can add a device and reach port 22, but still needs an SSH key. Network access alone is not enough |
+| Compromised Cloudflare account, or a leaked `TUNNEL_TOKEN` | **No** | They can change the routes to publish more paths. Keep the token in a mode 600 file outside git, and rotate it if it leaks |
+| The VM itself is compromised through the app | **No** | Outbound is open, so the VM can call out. The tagged-node policy (not tested) would at least stop it from starting connections to my devices |
+| Someone gets into the Oracle account or console | **No** | That bypasses every rule above. Use MFA, and a separate IAM user for routine CLI use |
+| The VM goes away (idle reclamation, a bad change) | **No** | This is availability. Keep a second, external check and nothing on the VM that cannot be recreated |
+
+What the design gives me: reaching port 22 takes both a Tailscale connection and
+an SSH key, and the public side is limited to a list of paths. What it does not
+give me is protection from a bug in the app that the tunnel publishes, or from
+the accounts (Tailscale, Cloudflare, Oracle) that sit around the VM. Each of
+those accounts is a way in that no firewall rule covers.
+
 <a id="traps"></a>
 
 ## Traps
@@ -428,6 +455,7 @@ como `<vm-public-ip>` representan mis valores reales.
 - [Paso 3: Tailscale como única entrada](#tailscale-es)
 - [Paso 4: túnel de Cloudflare para la parte pública](#tunel)
 - [Probar desde afuera](#probar)
+- [Contra qué protege esto, y contra qué no](#amenazas)
 - [Trampas](#trampas)
 
 <a id="probado"></a>
@@ -771,6 +799,32 @@ Para leer lo que Cloudflare guardó:
 ```bash
 docker logs <cloudflared-container> 2>&1 | grep "Updated to new configuration" | tail -1
 ```
+
+<a id="amenazas"></a>
+
+## Contra qué protege esto, y contra qué no
+
+"Sin puertos abiertos" es una afirmación sobre la red. No dice nada de las otras
+formas de entrar.
+
+| Amenaza | ¿Cubierta? | Por qué |
+|---|---|---|
+| Escaneos y sondeos de los puertos de la VM desde internet | Sí | Ninguna regla de entrada permite TCP o UDP. Oracle descarta los paquetes y el escaneo da timeout |
+| Adivinar la contraseña de SSH | Sí | Solo llaves. `sshd -T` muestra las contraseñas apagadas, y el puerto 22 no es alcanzable desde internet |
+| Alguien llega a las páginas de admin por el túnel | En su mayoría | Las reglas de ruta devuelven 404 en Cloudflare. El caso `../` llega a la app, así que la app debe responder de forma segura |
+| Un bug en la parte pública de la app | **No** | El túnel expone esas rutas a propósito. Mantén la app actualizada y publica la menor cantidad de rutas posible |
+| Laptop robada con la llave SSH y Tailscale iniciado | **No** | La llave y el camino de red están en esa máquina. Protege la llave con una frase de contraseña y, si se pierde, quita el dispositivo en la consola de Tailscale |
+| Cuenta de Tailscale comprometida | Parcial | Un atacante puede agregar un dispositivo y llegar al puerto 22, pero aún necesita una llave SSH. El acceso de red solo no basta |
+| Cuenta de Cloudflare comprometida, o un `TUNNEL_TOKEN` filtrado | **No** | Pueden cambiar las rutas para publicar más. Guarda el token en un archivo modo 600 fuera de git y rótalo si se filtra |
+| La propia VM comprometida a través de la app | **No** | La salida está abierta, así que la VM puede llamar hacia afuera. La política del nodo con etiqueta (sin probar) al menos le impediría iniciar conexiones a mis dispositivos |
+| Alguien entra a la cuenta o a la consola de Oracle | **No** | Eso se salta todas las reglas anteriores. Usa MFA y un usuario IAM aparte para el uso rutinario de la CLI |
+| La VM desaparece (reclamación por inactividad, un cambio malo) | **No** | Es disponibilidad. Mantén una verificación externa y nada en la VM que no se pueda recrear |
+
+Lo que me da el diseño: llegar al puerto 22 exige una conexión Tailscale y una
+llave SSH, y el lado público se limita a una lista de rutas. Lo que no me da es
+protección contra un bug en la app que el túnel publica, ni contra las cuentas
+(Tailscale, Cloudflare, Oracle) que rodean la VM. Cada una de esas cuentas es una
+entrada que ninguna regla de firewall cubre.
 
 <a id="trampas"></a>
 
