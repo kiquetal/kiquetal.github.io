@@ -37,6 +37,7 @@ for my real values.
 - [Step 4: Cloudflare tunnel for the public part](#tunnel)
 - [Test it from outside](#test)
 - [What this protects against, and what it does not](#threats)
+- [Why Tailscale, and not something else](#why-not)
 - [Traps](#traps)
 
 <a id="tested"></a>
@@ -406,6 +407,29 @@ give me is protection from a bug in the app that the tunnel publishes, or from
 the accounts (Tailscale, Cloudflare, Oracle) that sit around the VM. Each of
 those accounts is a way in that no firewall rule covers.
 
+<a id="why-not"></a>
+
+## Why Tailscale, and not something else
+
+The rule I started from was **no inbound port at all**, so any way in has to work
+from connections the VM starts itself.
+
+| Option | What it gives | Why I did not pick it |
+|---|---|---|
+| Open port 22 to the internet, keys only | Simplest | It is an open port. Scans and probes arrive all day, and a bug in sshd is reachable |
+| Open port 22 to my IP only | Small exposure | My home address changes, and a rule I forget to update locks me out. It is still an open port |
+| OCI Bastion service | Managed by Oracle, no software on my side | Oracle-only, and sessions are time-limited. It is built for reaching private subnets, which is not my layout |
+| Plain WireGuard | No third party, very small | The VM must listen on a UDP port, so it is an open port. I also manage keys, peers and NAT traversal myself |
+| Cloudflare Access for SSH | One vendor for the public page and for SSH | SSH would depend on the same account that publishes the tunnel. If that account is compromised, both are |
+| **Tailscale** | Outbound only, identity-checked, works behind NAT, relays when a direct path fails | The coordination service is a third party, and my Tailscale account becomes a way in |
+
+I picked Tailscale because it is the only option here that gives me private SSH
+with the VM listening on nothing. The cost is the last row: a third party
+coordinates the connection, and my Tailscale account is something I must protect
+(see the threat model above). Keys-only SSH helps, because reaching port 22 over
+Tailscale still needs the SSH key. I keep Cloudflare for the public page only, so
+one compromised account does not give access to both paths.
+
 <a id="traps"></a>
 
 ## Traps
@@ -456,6 +480,7 @@ como `<vm-public-ip>` representan mis valores reales.
 - [Paso 4: túnel de Cloudflare para la parte pública](#tunel)
 - [Probar desde afuera](#probar)
 - [Contra qué protege esto, y contra qué no](#amenazas)
+- [Por qué Tailscale, y no otra cosa](#por-que-no)
 - [Trampas](#trampas)
 
 <a id="probado"></a>
@@ -825,6 +850,29 @@ llave SSH, y el lado público se limita a una lista de rutas. Lo que no me da es
 protección contra un bug en la app que el túnel publica, ni contra las cuentas
 (Tailscale, Cloudflare, Oracle) que rodean la VM. Cada una de esas cuentas es una
 entrada que ninguna regla de firewall cubre.
+
+<a id="por-que-no"></a>
+
+## Por qué Tailscale, y no otra cosa
+
+La regla de partida fue **ningún puerto de entrada**, así que cualquier camino de
+acceso tiene que funcionar con conexiones que la propia VM inicia.
+
+| Opción | Qué da | Por qué no la elegí |
+|---|---|---|
+| Abrir el puerto 22 a internet, solo llaves | Lo más simple | Es un puerto abierto. Llegan escaneos y sondeos todo el día, y un bug en sshd es alcanzable |
+| Abrir el puerto 22 solo a mi IP | Poca exposición | Mi dirección de casa cambia, y una regla que olvido actualizar me deja fuera. Sigue siendo un puerto abierto |
+| Servicio OCI Bastion | Lo administra Oracle, sin software de mi lado | Solo Oracle, y las sesiones tienen tiempo límite. Está hecho para llegar a subredes privadas, que no es mi esquema |
+| WireGuard simple | Sin terceros, muy pequeño | La VM debe escuchar en un puerto UDP, o sea un puerto abierto. Además administro yo las llaves, los pares y el NAT |
+| Cloudflare Access para SSH | Un solo proveedor para la página pública y para SSH | SSH dependería de la misma cuenta que publica el túnel. Si esa cuenta se compromete, caen ambos |
+| **Tailscale** | Solo saliente, con identidad, funciona detrás de NAT, usa relays si falla el camino directo | El servicio de coordinación es un tercero, y mi cuenta de Tailscale pasa a ser una entrada |
+
+Elegí Tailscale porque es la única opción de esta lista que me da SSH privado con
+la VM sin escuchar en nada. El costo es la última fila: un tercero coordina la
+conexión, y mi cuenta de Tailscale es algo que debo proteger (ver el modelo de
+amenazas arriba). SSH solo con llaves ayuda, porque llegar al puerto 22 por
+Tailscale aún exige la llave SSH. Dejo Cloudflare solo para la página pública,
+así una cuenta comprometida no da acceso a ambos caminos.
 
 <a id="trampas"></a>
 
