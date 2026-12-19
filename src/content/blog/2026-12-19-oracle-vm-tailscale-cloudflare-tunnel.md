@@ -29,7 +29,7 @@ for my real values.
 **Decision record**
 
 - **Goal:** a server nobody on the internet can connect to, that still serves one public page.
-- **Constraints:** one VM on the Oracle Always Free tier, no paid services, and I reach it from a laptop behind home NAT.
+- **Constraints:** one VM on the Oracle Always Free tier, no paid services, and I reach it from a laptop on my ISP connection.
 - **Decision:** no inbound port at all. Keys-only SSH reached over Tailscale, and a Cloudflare tunnel that publishes only the public paths of one app.
 - **Main risk I accept:** the accounts around the VM (Tailscale, Cloudflare, Oracle) and any bug in the public app are still ways in. No firewall rule covers them.
 
@@ -479,7 +479,7 @@ como `<vm-public-ip>` representan mis valores reales.
 **Registro de decisión**
 
 - **Objetivo:** un servidor al que nadie en internet pueda conectarse, que aun así sirva una página pública.
-- **Restricciones:** una VM en el plan Always Free de Oracle, sin servicios de pago, y entro desde una laptop detrás del NAT de mi casa.
+- **Restricciones:** una VM en el plan Always Free de Oracle, sin servicios de pago, y entro desde una laptop con la conexión de mi proveedor de internet.
 - **Decisión:** ningún puerto de entrada. SSH solo con llaves alcanzado por Tailscale, y un túnel de Cloudflare que publica solo las rutas públicas de una app.
 - **Riesgo principal que acepto:** las cuentas alrededor de la VM (Tailscale, Cloudflare, Oracle) y cualquier bug en la app pública siguen siendo entradas. Ninguna regla de firewall las cubre.
 
