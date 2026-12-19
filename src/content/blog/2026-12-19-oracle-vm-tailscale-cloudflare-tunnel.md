@@ -60,28 +60,29 @@ untested parts are marked below. Run them once on a throwaway VM first.
 ## The picture
 
 ```text
- INTERNET                          ORACLE (your VCN)
-  anyone --any port, ping------->  internet gateway
-           dropped, never                |
-           reaches the VM                v
-                                   public subnet
-                                   SECURITY LIST  inbound: 0   outbound: 0
-                                   NSG on the VM  inbound: ICMP type 3 code 4
-                                                  outbound: all (stateful)
-                                         |
-                                         v
-                                   VM  sshd :22 (keys only, over tailscale0)
-                                       app on 127.0.0.1 only
-                                       tailscaled 100.x.y.z
-                                       cloudflared (outbound only)
+ 1. INCOMING from the internet: any address, any port (TCP 22, 80, 443, UDP, ping)
+          |
+          v
+    internet gateway
+          |
+          v
+    Oracle checks the VM's network card. The two rule sets are ADDED together:
+      security list (subnet)   allows: nothing                      (0 rules)
+      NSG (attached to the VM) allows: only ICMP type 3 code 4      (path MTU)
+          |
+          +-- no rule allows it ---> DROPPED silently. No reply, the client times out.
+          |                          It never reaches the VM, its iptables or sshd.
+          +-- ICMP type 3 code 4 --> passes (nothing listens for it; it only keeps big packets working)
 
- OUTBOUND (replies allowed back in, rules are stateful):
-   VM --TCP 443--> Tailscale coordination servers and relays
-   VM --UDP------> your devices (direct path)
-   VM --7844-----> Cloudflare (the tunnel)
+ 2. OUTBOUND, started by the VM (the NSG allows all outbound; replies come back in
+    because the rules are stateful):
+      tailscaled   --TCP 443--> Tailscale coordination servers and relays
+      tailscaled   --UDP------> my devices (direct path)
+      cloudflared  --7844-----> Cloudflare (the tunnel)
 
- MY ACCESS:  laptop (100.a.b.c) --ssh--> <vm-tailscale-ip> --> sshd
- VISITORS:   browser --> Cloudflare --tunnel--> cloudflared --> app (public paths only)
+ 3. HOW TRAFFIC REALLY GETS IN (no inbound port is involved):
+      me:       laptop 100.a.b.c --> Tailscale --> tailscaled --> sshd :22 (keys only)
+      visitors: browser --> Cloudflare --> tunnel --> cloudflared --> app (public paths only)
 ```
 
 The VM starts every connection itself. Oracle remembers each outbound
@@ -471,28 +472,29 @@ partes sin probar están marcadas abajo. Pruébalas antes en una VM desechable.
 ## El esquema
 
 ```text
- INTERNET                          ORACLE (tu VCN)
-  cualquiera --cualquier puerto-->  internet gateway
-           descartado, nunca             |
-           llega a la VM                 v
-                                   subred pública
-                                   SECURITY LIST  entrada: 0   salida: 0
-                                   NSG en la VM   entrada: ICMP tipo 3 código 4
-                                                  salida: todo (stateful)
-                                         |
-                                         v
-                                   VM  sshd :22 (solo llaves, por tailscale0)
-                                       app solo en 127.0.0.1
-                                       tailscaled 100.x.y.z
-                                       cloudflared (solo saliente)
+ 1. ENTRANTE desde internet: cualquier dirección, cualquier puerto (TCP 22, 80, 443, UDP, ping)
+          |
+          v
+    internet gateway
+          |
+          v
+    Oracle revisa la tarjeta de red de la VM. Los dos juegos de reglas se SUMAN:
+      security list (subred)   permite: nada                        (0 reglas)
+      NSG (en la VM)           permite: solo ICMP tipo 3 código 4   (path MTU)
+          |
+          +-- ninguna regla lo permite --> DESCARTADO en silencio. Sin respuesta, el cliente da timeout.
+          |                                Nunca llega a la VM, a su iptables ni a sshd.
+          +-- ICMP tipo 3 código 4 ------> pasa (nadie escucha; solo evita que se atasquen paquetes grandes)
 
- SALIENTE (las respuestas entran porque las reglas son stateful):
-   VM --TCP 443--> servidores de coordinación y relays de Tailscale
-   VM --UDP------> tus dispositivos (camino directo)
-   VM --7844-----> Cloudflare (el túnel)
+ 2. SALIENTE, iniciado por la VM (el NSG permite toda la salida; las respuestas
+    vuelven porque las reglas son stateful):
+      tailscaled   --TCP 443--> servidores de coordinación y relays de Tailscale
+      tailscaled   --UDP------> mis dispositivos (camino directo)
+      cloudflared  --7844-----> Cloudflare (el túnel)
 
- MI ACCESO:  laptop (100.a.b.c) --ssh--> <vm-tailscale-ip> --> sshd
- VISITANTES: navegador --> Cloudflare --túnel--> cloudflared --> app (solo rutas públicas)
+ 3. CÓMO ENTRA EL TRÁFICO DE VERDAD (sin ningún puerto de entrada):
+      yo:         laptop 100.a.b.c --> Tailscale --> tailscaled --> sshd :22 (solo llaves)
+      visitantes: navegador --> Cloudflare --> túnel --> cloudflared --> app (solo rutas públicas)
 ```
 
 La VM inicia todas las conexiones. Oracle recuerda cada conexión saliente y deja
