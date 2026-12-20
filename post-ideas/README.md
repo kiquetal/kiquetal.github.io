@@ -19,6 +19,10 @@ Status values: `idea`, `branch started`, `draft`, `published`.
 | 5 | Privacy decisions for a live location map | idea | A short delay and rounding on the public map. Why "hide the first km" was dropped: it guesses where someone lives | Rodamos `docs/plan.md` decisions of 14 Dec |
 | 6 | Cloudflare Access in front of an admin path | idea | Protect `/admin` without a VPN | Rodamos `docs/arch-to-know.md` section 6 |
 | 7 | Follow-up to post 0: testing what I had not tested | idea | Tagged-node policy and the cloud-init path on a throwaway VM, with real results. Update the "not tested" rows | Post 0, Tailscale admin access needed |
+| 8 | Moving a Cloudflare tunnel to another machine | idea | A tunnel is an ID plus a credentials file. Copy the file, write the same config, stop the old machine, start the new one: same URLs, other machine. A second tunnel keeps the laptop for test data | Rodamos `docs/arch-to-know.md` section 10. Use placeholders for tunnel ID and hostnames |
+| 9 | What a Quarkus API must be told behind a proxy | idea | Trust the forwarded headers, accept only expected Host values, take the real client IP from Cloudflare, set which pages may call the API | Rodamos `docs/arch-to-know.md` section 3. Read it in full first |
+| 10 | Deploying to a home server in one command | idea | `deploy.sh`: fast-forward merge, build the jar, keep the running API up if the build fails, restart, Flyway migrates, wait for the health check. Plus the nightly backup timer that also runs at boot if 03:30 was missed | Rodamos `infra/ser8/deploy.sh`, backup units, `docs/arch-to-know.md` section 8 |
+| 11 | Watching a home server from another machine with Beszel | idea | Hub and agent in SSH mode over Tailscale, agent bound to its Tailscale IP only. Trade-off of showing systemd services through a read-only D-Bus socket. Overlaps with post 3, so decide whether to merge them. Links to post 0 | Rodamos `docs/beszel-pattern.md`, `docs/monitoring.md` |
 
 Suggested order after post 0: 1a, then 1b, then 3. Post 3 links to post 0.
 
@@ -42,3 +46,11 @@ Suggested order after post 0: 1a, then 1b, then 3. Post 3 links to post 0.
   model ("what this protects against, and what it does not"), a "why not X" table,
   a fact-check section with links, tested and untested parts labeled, and
   placeholders for every real value.
+
+## SER8 hosting series (added 20 Dec 2026)
+
+Everything about the Windows 11 mini PC that runs the Rodamos API. Rows 1a and 1b
+cover the Windows and WSL side. Suggested order for the rest: 8 and 10 first (no
+testing needed), then 11 together with row 3, then 6. Skipped on purpose: the load
+test (row 2), and Docker published ports bypassing the firewall (post 0 already
+covers binding to `127.0.0.1`). Windows OpenSSH waits for the two checks above.
