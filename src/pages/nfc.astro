@@ -1,0 +1,117 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { Icon } from 'astro-icon/components';
+import location from '../data/location.json';
+
+const links = [
+	{
+		href: 'mailto:hi@kiquetal.dev',
+		icon: 'ph:envelope-simple',
+		en: 'Email',
+		es: 'Correo',
+		detail: 'hi@kiquetal.dev',
+		external: false,
+	},
+	{
+		href: 'https://www.linkedin.com/in/kiquetal',
+		icon: 'ph:linkedin-logo-fill',
+		en: 'LinkedIn',
+		es: 'LinkedIn',
+		detail: 'in/kiquetal',
+		external: true,
+	},
+	{
+		href: 'https://github.com/kiquetal',
+		icon: 'ph:github-logo-fill',
+		en: 'GitHub',
+		es: 'GitHub',
+		detail: 'kiquetal',
+		external: true,
+	},
+	{
+		href: '/blog',
+		icon: 'ph:article',
+		en: 'Blog',
+		es: 'Blog',
+		detail: 'kiquetal.dev/blog',
+		external: false,
+	},
+];
+---
+
+<Layout
+	title="Contact card — kiquetal"
+	description="Save the contact details of Enrique M. Talavera (kiquetal): email, LinkedIn, GitHub and blog."
+>
+	<main class="flex-grow flex flex-col items-center px-5 pt-28 pb-12">
+		<div class="w-full max-w-md">
+			<p class="font-mono text-[10px] tracking-[0.4em] text-brand-accent uppercase font-bold mb-4">
+				<span class="lang-en">Tap · Connect</span>
+				<span class="lang-es hidden">Toca · Conecta</span>
+			</p>
+
+			<h1 class="font-serif text-4xl sm:text-5xl leading-[1.05] tracking-tight mb-3">
+				Enrique M. <span class="italic text-brand-accent text-glow">Talavera</span>
+			</h1>
+
+			<p class="font-serif text-lg italic text-brand-text-main mb-1">
+				<span class="lang-en">Staff Software Engineer / System Architect</span>
+				<span class="lang-es hidden">Ingeniero de Software Staff / Arquitecto de Sistemas</span>
+			</p>
+			<p class="font-mono text-[11px] tracking-[0.15em] text-brand-text-muted uppercase mb-8">
+				{location.city}, {location.country}
+			</p>
+
+			<a
+				href="/enrique-m-talavera.vcf"
+				download="enrique-m-talavera.vcf"
+				class="flex items-center justify-center gap-3 w-full min-h-14 px-6 py-4 mb-4 bg-brand-accent text-brand-bg font-mono text-xs tracking-[0.25em] uppercase font-bold active:opacity-80 transition-opacity"
+			>
+				<Icon name="ph:user-plus-fill" size={22} />
+				<span class="lang-en">Save contact</span>
+				<span class="lang-es hidden">Guardar contacto</span>
+			</a>
+
+			<ul class="flex flex-col gap-3 mb-4">
+				{links.map((l) => (
+					<li>
+						<a
+							href={l.href}
+							target={l.external ? '_blank' : undefined}
+							rel={l.external ? 'noopener noreferrer' : undefined}
+							class="flex items-center gap-4 min-h-16 px-5 py-3 bg-brand-surface border border-brand-border/60 active:border-brand-accent/60 hover:border-brand-accent/60 transition-colors"
+						>
+							<Icon name={l.icon} size={26} class="text-brand-accent shrink-0" />
+							<span class="flex flex-col min-w-0">
+								<span class="font-mono text-xs tracking-[0.2em] uppercase font-bold text-brand-text-main">
+									<span class="lang-en">{l.en}</span>
+									<span class="lang-es hidden">{l.es}</span>
+								</span>
+								<span class="font-mono text-[11px] text-brand-text-muted truncate">{l.detail}</span>
+							</span>
+						</a>
+					</li>
+				))}
+			</ul>
+
+			<div class="grid grid-cols-2 gap-3">
+				<a
+					href="/cv/cv-en.pdf?v=3"
+					download
+					class="flex items-center justify-center gap-2 min-h-14 px-3 py-3 bg-brand-surface border border-brand-border/60 active:border-brand-accent/60 hover:border-brand-accent/60 transition-colors"
+				>
+					<Icon name="ph:file-pdf" size={22} class="text-brand-accent" />
+					<span class="font-mono text-[11px] tracking-[0.2em] uppercase font-bold">CV · EN</span>
+				</a>
+				<a
+					href="/cv/cv-es.pdf?v=3"
+					download
+					class="flex items-center justify-center gap-2 min-h-14 px-3 py-3 bg-brand-surface border border-brand-border/60 active:border-brand-accent/60 hover:border-brand-accent/60 transition-colors"
+				>
+					<Icon name="ph:file-pdf" size={22} class="text-brand-accent" />
+					<span class="font-mono text-[11px] tracking-[0.2em] uppercase font-bold">CV · ES</span>
+				</a>
+			</div>
+		</div>
+	</main>
+</Layout>
