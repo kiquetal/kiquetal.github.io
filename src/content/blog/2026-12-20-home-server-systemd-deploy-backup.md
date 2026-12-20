@@ -43,6 +43,8 @@ hostnames and IDs below are placeholders.
 - [Traps](#traps)
 - [Fact-check & resources](#fact-check)
 
+![Four parts: keep it running, deploy, back up every night, know when a night is missed](/blog/2026-12-20-home-server-systemd-deploy-backup/home-server-systemd-deploy-backup-en.png)
+
 <a id="tested"></a>
 
 ## What I tested and what I did not
@@ -317,6 +319,8 @@ Las rutas, nombres de host e IDs de abajo son marcadores.
 - [Contra qué protege esto, y contra qué no](#amenazas)
 - [Trampas](#trampas)
 - [Verificación de datos y recursos](#verificacion)
+
+![Cuatro partes: mantenerla en marcha, desplegar, respaldar cada noche, saber cuándo falta una noche](/blog/2026-12-20-home-server-systemd-deploy-backup/home-server-systemd-deploy-backup-es.png)
 
 <a id="probado"></a>
 
