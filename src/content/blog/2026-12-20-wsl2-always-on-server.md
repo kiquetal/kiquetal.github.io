@@ -41,6 +41,8 @@ IPs and IDs are left out on purpose.
 - [Traps](#traps)
 - [Fact-check & resources](#fact-check)
 
+![The four Windows-side settings: idle timeouts, boot task, no sleep on AC power, Tailscale unattended mode](/blog/2026-12-20-wsl2-always-on-server/wsl2-always-on-server-en.png)
+
 <a id="tested"></a>
 
 ## What I tested and what I did not
@@ -192,6 +194,8 @@ fuera nombres de host, IPs e IDs a propósito.
 - [Qué no resuelve esto](#limites)
 - [Trampas](#trampas)
 - [Verificación de datos y recursos](#verificacion)
+
+![Los cuatro ajustes del lado de Windows: tiempos de inactividad, tarea de arranque, sin suspensión en corriente alterna, Tailscale desatendido](/blog/2026-12-20-wsl2-always-on-server/wsl2-always-on-server-es.png)
 
 <a id="probado"></a>
 
