@@ -1,0 +1,12 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Talavera;Enrique;M.;;
+FN:Enrique M. Talavera
+TITLE:Staff Software Engineer / System Architect
+EMAIL;TYPE=INTERNET,WORK:hi@kiquetal.dev
+URL:https://kiquetal.dev
+URL:https://www.linkedin.com/in/kiquetal
+URL:https://github.com/kiquetal
+ADR;TYPE=HOME:;;;Asunción;;;Paraguay
+NOTE:kiquetal.dev
+END:VCARD
