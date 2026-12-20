@@ -39,6 +39,7 @@ hostnames and IDs below are placeholders.
 - [Part 3: the nightly backup](#backup)
 - [Part 4: know when a night is missed](#heartbeat)
 - [Restore it before you need it](#restore)
+- [What it would look like with everything in Docker](#docker)
 - [What this protects against, and what it does not](#threats)
 - [Traps](#traps)
 - [Fact-check & resources](#fact-check)
@@ -59,6 +60,7 @@ hostnames and IDs below are placeholders.
 | Restore of a backup into an empty database | yes (18 Dec 2026, same row counts) |
 | Deploy with a build that fails, to confirm the old API keeps running | **no** (follows from `set -e`, but I did not force a failure) |
 | Rollback to the previous version | **no** (there is none) |
+| The API, web and tunnel as containers | **no** (a sketch, not tested) |
 | Restore from the off-machine copy on the laptop | **no** |
 
 <a id="picture"></a>
@@ -246,6 +248,78 @@ do that once, you have files, not backups.
 
 I have not restored from the laptop's copy yet. That is the next test.
 
+<a id="docker"></a>
+
+## What it would look like with everything in Docker
+
+This is a sketch of the alternative, not what I run. Today the database, NATS and
+the map-tile service are containers, and the API, the web server and the tunnel are
+systemd services. Here is the same setup with all six as containers:
+
+```text
+today                                       all in Docker (sketch, not tested)
+
+systemd                                     systemd
+ ├─ docker.service ─► db, nats, tiles        └─ docker.service ─► one compose project
+ ├─ api      (java -jar)                          ├─ db        healthcheck: pg_isready
+ ├─ web      (python)                             ├─ nats
+ ├─ tunnel   (cloudflared)                        ├─ tiles
+ └─ backup.timer ─► backup.sh                     ├─ api       depends_on: db healthy
+                                                  ├─ web
+deploy: git merge → mvnw package                  └─ tunnel    depends_on: api, web
+        → systemctl restart api
+                                            deploy: git merge → docker compose build api
+backup: timer + script on the host                  → docker compose up -d api
+                                            backup: the same host timer, running
+secrets: /etc/<app>/api.env                         docker compose exec db pg_dump
+                                            secrets: env_file or Docker secrets
+                                            ports: none published; the tunnel reaches
+                                                   the api by its service name
+```
+
+```yaml
+# sketch only: docker-compose.yml
+services:
+  api:
+    build: ./api
+    restart: unless-stopped
+    env_file: /etc/<app>/api.env
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8090/q/health/ready"]
+  tunnel:
+    image: cloudflare/cloudflared
+    restart: unless-stopped
+    command: tunnel --config /etc/cloudflared/config.yml run
+    depends_on: [api, web]
+```
+
+What changes and what stays:
+
+| Topic | systemd for the app | Everything in Docker |
+|---|---|---|
+| Waiting for Postgres | `Restart=always` retries until it answers | `depends_on` with a healthcheck, so the API does not start early |
+| Deploy | build on the host, restart the unit | build an image, `up -d api` recreates the container |
+| Rollback | none, the old jar is overwritten | possible: keep the previous image tag and start it |
+| Java on the host | needs a JDK on the server | none, the JDK is in the image |
+| Logs | `journalctl -u api` | `docker compose logs api`, or the journal if you set the logging driver |
+| Ports | the tunnel reaches `localhost:8090` | no published port, the tunnel uses the service name on the compose network |
+| What starts it all | systemd units | `docker.service`, then Docker's restart policy |
+| The backup timer | systemd on the host | still systemd on the host, it only calls `docker compose exec` |
+
+Two things stay the same either way. systemd still starts Docker at boot, so the
+boot ordering problem moves, it does not disappear. And the backup timer, the
+heartbeat and the restore test do not depend on how the API runs.
+
+If you do publish a port, bind it to `127.0.0.1`. Docker's published ports bypass
+the host firewall's `INPUT` rules, so `127.0.0.1:8090:8090` is the protection and a
+bare `8090:8090` is not.
+
+I did not move the API into Docker. The case for it is a rollback by image tag and
+no JDK on the host. The case against is one more layer between the process and
+`journalctl`, and a build that now needs a registry or a local image cache.
+
 <a id="threats"></a>
 
 ## What this protects against, and what it does not
@@ -316,6 +390,7 @@ Las rutas, nombres de host e IDs de abajo son marcadores.
 - [Parte 3: el respaldo nocturno](#respaldo)
 - [Parte 4: saber cuándo falta una noche](#latido)
 - [Restáuralo antes de necesitarlo](#restaurar)
+- [Cómo se vería con todo en Docker](#docker-es)
 - [Contra qué protege esto, y contra qué no](#amenazas)
 - [Trampas](#trampas)
 - [Verificación de datos y recursos](#verificacion)
@@ -336,6 +411,7 @@ Las rutas, nombres de host e IDs de abajo son marcadores.
 | Restauración de un respaldo en una base vacía | sí (18 dic 2026, mismos conteos de filas) |
 | Despliegue con una compilación que falla, para confirmar que la API vieja sigue | **no** (se deduce de `set -e`, pero no forcé un fallo) |
 | Reversión a la versión anterior | **no** (no existe) |
+| La API, la web y el túnel como contenedores | **no** (un boceto, sin probar) |
 | Restauración desde la copia fuera de la máquina, en la laptop | **no** |
 
 <a id="esquema"></a>
@@ -526,6 +602,80 @@ el servidor y comparé los conteos de filas antes y después. Coincidieron. Hast
 lo haces una vez, tienes archivos, no respaldos.
 
 Todavía no restauré desde la copia de la laptop. Esa es la próxima prueba.
+
+<a id="docker-es"></a>
+
+## Cómo se vería con todo en Docker
+
+Este es un boceto de la alternativa, no lo que corro. Hoy la base de datos, NATS y el
+servicio de tiles son contenedores, y la API, el servidor web y el túnel son
+servicios de systemd. Aquí está la misma configuración con los seis como contenedores:
+
+```text
+hoy                                         todo en Docker (boceto, sin probar)
+
+systemd                                     systemd
+ ├─ docker.service ─► db, nats, tiles        └─ docker.service ─► un proyecto compose
+ ├─ api      (java -jar)                          ├─ db        healthcheck: pg_isready
+ ├─ web      (python)                             ├─ nats
+ ├─ tunnel   (cloudflared)                        ├─ tiles
+ └─ backup.timer ─► backup.sh                     ├─ api       depends_on: db healthy
+                                                  ├─ web
+despliegue: git merge → mvnw package              └─ tunnel    depends_on: api, web
+            → systemctl restart api
+                                            despliegue: git merge → docker compose build api
+respaldo: timer + script en el host                     → docker compose up -d api
+                                            respaldo: el mismo timer del host, ejecutando
+secretos: /etc/<app>/api.env                          docker compose exec db pg_dump
+                                            secretos: env_file o Docker secrets
+                                            puertos: ninguno publicado; el túnel llega
+                                                     a la api por el nombre del servicio
+```
+
+```yaml
+# solo un boceto: docker-compose.yml
+services:
+  api:
+    build: ./api
+    restart: unless-stopped
+    env_file: /etc/<app>/api.env
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8090/q/health/ready"]
+  tunnel:
+    image: cloudflare/cloudflared
+    restart: unless-stopped
+    command: tunnel --config /etc/cloudflared/config.yml run
+    depends_on: [api, web]
+```
+
+Qué cambia y qué se mantiene:
+
+| Tema | systemd para la app | Todo en Docker |
+|---|---|---|
+| Esperar a Postgres | `Restart=always` reintenta hasta que responde | `depends_on` con un healthcheck, así la API no arranca antes |
+| Despliegue | compilar en el host y reiniciar la unidad | construir una imagen, `up -d api` recrea el contenedor |
+| Reversión | ninguna, el jar viejo se sobrescribe | posible: guarda la etiqueta de la imagen anterior y levántala |
+| Java en el host | necesita un JDK en el servidor | ninguno, el JDK está en la imagen |
+| Logs | `journalctl -u api` | `docker compose logs api`, o el journal si configuras el driver de logs |
+| Puertos | el túnel llega a `localhost:8090` | sin puerto publicado, el túnel usa el nombre del servicio en la red de compose |
+| Qué lo inicia todo | unidades systemd | `docker.service`, luego la política de reinicio de Docker |
+| El timer de respaldo | systemd en el host | sigue siendo systemd en el host, solo llama a `docker compose exec` |
+
+Dos cosas se mantienen igual en ambos casos. systemd sigue iniciando Docker al
+arrancar, así que el problema del orden de arranque se mueve, no desaparece. Y el
+timer de respaldo, el latido y la prueba de restauración no dependen de cómo corre la
+API.
+
+Si publicas un puerto, enlázalo a `127.0.0.1`. Los puertos publicados de Docker
+saltan las reglas `INPUT` del firewall del host, así que `127.0.0.1:8090:8090` es la
+protección y un simple `8090:8090` no lo es.
+
+No pasé la API a Docker. El argumento a favor es una reversión por etiqueta de imagen
+y no tener JDK en el host. El argumento en contra es una capa más entre el proceso y
+`journalctl`, y una compilación que ahora necesita un registro o un caché local de
+imágenes.
 
 <a id="amenazas"></a>
 
