@@ -177,10 +177,13 @@ user it may answer from WSL's daemon, and both listen on `127.0.0.1:323`.
 Everything above ran on my machine. Sources for the settings:
 
 - WSL configuration: `useWindowsTimezone` and the other `/etc/wsl.conf` options are described in [Advanced settings configuration in WSL](https://learn.microsoft.com/en-us/windows/wsl/wsl-config)
-- Windows Time high-accuracy values: [Windows Time service tools and settings](https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service-tools-and-settings)
+- Windows Time high-accuracy values: [Configuring systems for high accuracy](https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/configuring-systems-for-high-accuracy)
 
-I have not re-checked the Microsoft pages against my exact Windows build. If a
-value differs on yours, trust your build's documentation.
+I checked these pages on 20 Dec 2026. The high-accuracy page lists the same four
+values I set (MinPollInterval 6, MaxPollInterval 6, UpdateInterval 100,
+FrequencyCorrectRate 2), and the WSL page lists `useWindowsTimezone` with default
+`true`. I did not compare them against my exact Windows build, so if a value
+differs on yours, trust your build's documentation.
 
 </div>
 
@@ -353,9 +356,12 @@ usuario normal puede responder el daemon de WSL, y ambos escuchan en
 Todo lo anterior corrió en mi máquina. Fuentes de los ajustes:
 
 - Configuración de WSL: `useWindowsTimezone` y las otras opciones de `/etc/wsl.conf` se describen en [Advanced settings configuration in WSL](https://learn.microsoft.com/en-us/windows/wsl/wsl-config)
-- Valores de alta precisión de Windows Time: [Windows Time service tools and settings](https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service-tools-and-settings)
+- Valores de alta precisión de Windows Time: [Configuring systems for high accuracy](https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/configuring-systems-for-high-accuracy)
 
-No volví a comprobar las páginas de Microsoft contra mi versión exacta de Windows.
-Si un valor difiere en la tuya, confía en la documentación de tu versión.
+Revisé estas páginas el 20 de diciembre de 2026. La página de alta precisión lista
+los mismos cuatro valores que configuré (MinPollInterval 6, MaxPollInterval 6,
+UpdateInterval 100, FrequencyCorrectRate 2), y la de WSL lista `useWindowsTimezone`
+con valor por defecto `true`. No los comparé con mi versión exacta de Windows, así
+que si un valor difiere en la tuya, confía en la documentación de tu versión.
 
 </div>
