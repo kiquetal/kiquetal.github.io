@@ -1,8 +1,7 @@
 # LinkedIn Post: Who sets the clock under WSL2 (Windows Time, chrony and a 3-hour trap)
 
-> 📷 **Image to upload**: none yet. The draw.io export in the Rodamos repo
-> (`docs/img/ser8-clock.png`) shows the machine name and the label "WSL 3". Remake it
-> first: remove the machine name and write "WSL" only. Keep the before and after layout.
+> 📷 **Image to upload**: `assets/2026-12-20-wsl2-clock-who-sets-it-en.png` (Spanish: `assets/2026-12-20-wsl2-clock-who-sets-it-es.png`)
+> (before and after: two programs setting the clock, versus Windows as the only setter). No machine names in it.
 
 > ⚠️ **LinkedIn formatting rule**: LinkedIn does NOT support Markdown and collapses single line breaks. Everything below the "READY TO POST" marker uses a BLANK LINE between every block and `▸` as manual bullets. Copy it verbatim, keep the blank lines, do not re-wrap.
 
