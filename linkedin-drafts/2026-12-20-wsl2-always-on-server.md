@@ -1,8 +1,7 @@
 # LinkedIn Post: WSL2 as an always-on server (idle timeouts, boot task, Tailscale unattended)
 
-> 📷 **Image to upload**: none yet. A simple "before and after a reboot" diagram works:
-> Windows boot task, then WSL running, then the Ubuntu services. Use the vintage design
-> system and no machine name.
+> 📷 **Image to upload**: `assets/2026-12-20-wsl2-always-on-server-en.png` (Spanish: `assets/2026-12-20-wsl2-always-on-server-es.png`)
+> (the four Windows-side settings). No machine names in it.
 
 > ⚠️ **LinkedIn formatting rule**: LinkedIn does NOT support Markdown and collapses single line breaks. Everything below the "READY TO POST" marker uses a BLANK LINE between every block and `▸` as manual bullets. Copy it verbatim, keep the blank lines, do not re-wrap.
 
