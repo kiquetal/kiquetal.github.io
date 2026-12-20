@@ -53,6 +53,8 @@ IPs and IDs are left out on purpose.
 
 ## One clock, one setter
 
+![Before and after: Windows Time stopped and chrony fighting WSL's time daemon, versus Windows Time on NTP with chrony only measuring](/blog/2026-12-20-wsl2-clock-who-sets-it/wsl2-clock-who-sets-it-en.png)
+
 The API stores times in UTC and closes sessions after 3 hours, so a wrong clock
 breaks real behavior. On 19 Dec the machine was 2 to 4 seconds off, and the offset
 kept moving.
@@ -230,6 +232,8 @@ Dejé fuera nombres de host, IPs e IDs a propósito.
 <a id="reloj"></a>
 
 ## Un reloj, un solo que lo ajusta
+
+![Antes y después: Windows Time detenido y chrony peleando con el daemon de hora de WSL, frente a Windows Time por NTP con chrony solo midiendo](/blog/2026-12-20-wsl2-clock-who-sets-it/wsl2-clock-who-sets-it-es.png)
 
 La API guarda las horas en UTC y cierra sesiones a las 3 horas, así que un reloj
 incorrecto rompe comportamiento real. El 19 de diciembre la máquina estaba 2 a 4
