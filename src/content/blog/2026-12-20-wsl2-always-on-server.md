@@ -70,7 +70,9 @@ instanceIdleTimeout=-1
 vmIdleTimeout=-1
 ```
 
-`-1` disables the timeout. Back up the old file first. Systemd in the distro is a
+Microsoft documents `-1` for `instanceIdleTimeout` (the default is 15000 ms). Its page
+lists only the default, 60000 ms, for `vmIdleTimeout`. I use `-1` for both, and the
+machine stayed up. Back up the old file first. Systemd in the distro is a
 separate switch, `[boot] systemd=true` in `/etc/wsl.conf`.
 
 <a id="boot"></a>
@@ -153,8 +155,10 @@ this is what they say:
 - WSL configuration: `instanceIdleTimeout` (default 15000 ms, `-1` disables) and, on Windows 11, `vmIdleTimeout` (default 60000 ms) are set in `.wslconfig`. Systemd is `[boot] systemd=true` in `/etc/wsl.conf`. [Advanced settings configuration in WSL](https://learn.microsoft.com/en-us/windows/wsl/wsl-config)
 - Tailscale unattended mode on Windows: [Tailscale CLI, `set --unattended`](https://tailscale.com/kb/1080/cli)
 
-I have not re-checked the Microsoft pages against my exact Windows build. If a
-value differs on yours, trust your build's documentation.
+I checked these pages on 20 Dec 2026. The WSL page documents `-1` only for
+`instanceIdleTimeout`, and the Tailscale CLI page lists `--unattended` as Windows
+only. I did not compare them against my exact Windows build, so if a value differs
+on yours, trust your build's documentation.
 
 </div>
 
@@ -218,7 +222,9 @@ instanceIdleTimeout=-1
 vmIdleTimeout=-1
 ```
 
-`-1` desactiva el tiempo de espera. Haz copia del archivo anterior. Systemd dentro
+Microsoft documenta `-1` para `instanceIdleTimeout` (el valor por defecto es 15000 ms).
+Su página lista solo el valor por defecto, 60000 ms, para `vmIdleTimeout`. Yo uso `-1`
+en ambos y la máquina se mantuvo encendida. Haz copia del archivo anterior. Systemd dentro
 de la distro es otro interruptor, `[boot] systemd=true` en `/etc/wsl.conf`.
 
 <a id="arranque"></a>
@@ -301,7 +307,9 @@ valor por defecto, esto es lo que dicen:
 - Configuración de WSL: `instanceIdleTimeout` (por defecto 15000 ms, `-1` lo desactiva) y, en Windows 11, `vmIdleTimeout` (por defecto 60000 ms) se definen en `.wslconfig`. Systemd es `[boot] systemd=true` en `/etc/wsl.conf`. [Advanced settings configuration in WSL](https://learn.microsoft.com/en-us/windows/wsl/wsl-config)
 - Modo desatendido de Tailscale en Windows: [Tailscale CLI, `set --unattended`](https://tailscale.com/kb/1080/cli)
 
-No volví a comprobar las páginas de Microsoft contra mi versión exacta de Windows.
-Si un valor difiere en la tuya, confía en la documentación de tu versión.
+Revisé estas páginas el 20 de diciembre de 2026. La página de WSL documenta `-1`
+solo para `instanceIdleTimeout`, y la del CLI de Tailscale lista `--unattended`
+solo para Windows. No las comparé con mi versión exacta de Windows, así que si un
+valor difiere en la tuya, confía en la documentación de tu versión.
 
 </div>
