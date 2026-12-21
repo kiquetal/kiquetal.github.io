@@ -6,6 +6,7 @@ excerpt:
   en: 'I moved a small service to an Oracle Cloud Always Free VM and removed the user and password logic. SSH accepts keys only, the cloud firewall accepts nothing from the internet, Tailscale is the way in for me, and a Cloudflare tunnel publishes only the public part of the app.'
   es: 'Moví un servicio pequeño a una VM Always Free de Oracle Cloud y eliminé el usuario y la contraseña. SSH acepta solo llaves, el firewall de la nube no acepta nada de internet, Tailscale es mi entrada y un túnel de Cloudflare publica solo la parte pública de la app.'
 date: 2026-12-21
+updated: 2026-12-21
 tags: ['oracle-cloud', 'tailscale', 'cloudflare-tunnel', 'ssh', 'homelab', 'security', 'docker']
 draft: false
 ---
@@ -282,6 +283,15 @@ it works even when Tailscale's DNS does not.
 If you also run Tailscale on a Windows machine, turn on unattended mode
 (`tailscale set --unattended`). Without it, Tailscale stays disconnected after a
 reboot until someone logs in, and the machine is unreachable after a power cut.
+
+**What happens when I connect.** This is the path of one `ssh` command once the
+port is closed. The laptop and the VM both keep an outbound connection to
+Tailscale's control server, so the laptop learns the VM's key and endpoints
+there. The SSH packets then travel inside WireGuard, directly or through a
+Tailscale relay. On the VM, `ts-input` accepts them on `tailscale0` before the
+image's other rules, and `sshd` offers only `publickey`.
+
+![Sequence: SSH over Tailscale, from the laptop to sshd, with no inbound rule at Oracle](/blog/2026-12-19-oracle-vm-tailscale-cloudflare-tunnel/ssh-over-tailscale-en.png?v=1)
 
 **Not in my build, and not tested:** joining Tailscale from a cloud-init script
 at first boot, so port 22 is never opened, and a tagged node with an access
@@ -788,6 +798,15 @@ Si además usas Tailscale en una máquina Windows, activa el modo desatendido
 (`tailscale set --unattended`). Sin él, Tailscale queda desconectado tras un
 reinicio hasta que alguien inicia sesión, y la máquina es inalcanzable después de
 un corte de luz.
+
+**Qué pasa cuando me conecto.** Este es el camino de un comando `ssh` con el
+puerto cerrado. La laptop y la VM mantienen una conexión saliente al servidor de
+control de Tailscale, y así la laptop conoce la llave y los endpoints de la VM.
+Los paquetes SSH viajan dentro de WireGuard, directos o por un relay de
+Tailscale. En la VM, `ts-input` los acepta en `tailscale0` antes que las demás
+reglas de la imagen, y `sshd` ofrece solo `publickey`.
+
+![Secuencia: SSH sobre Tailscale, de la laptop a sshd, sin regla de entrada en Oracle](/blog/2026-12-19-oracle-vm-tailscale-cloudflare-tunnel/ssh-over-tailscale-es.png?v=1)
 
 **No está en mi build y no lo probé:** unir Tailscale desde un script cloud-init
 en el primer arranque, para que el puerto 22 nunca se abra, y un nodo con
