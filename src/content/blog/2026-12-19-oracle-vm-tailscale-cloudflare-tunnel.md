@@ -5,9 +5,9 @@ title:
 excerpt:
   en: 'I moved a small service to an Oracle Cloud Always Free VM and removed the user and password logic. SSH accepts keys only, the cloud firewall accepts nothing from the internet, Tailscale is the way in for me, and a Cloudflare tunnel publishes only the public part of the app.'
   es: 'Moví un servicio pequeño a una VM Always Free de Oracle Cloud y eliminé el usuario y la contraseña. SSH acepta solo llaves, el firewall de la nube no acepta nada de internet, Tailscale es mi entrada y un túnel de Cloudflare publica solo la parte pública de la app.'
-date: 2026-12-19
+date: 2026-12-21
 tags: ['oracle-cloud', 'tailscale', 'cloudflare-tunnel', 'ssh', 'homelab', 'security', 'docker']
-draft: true
+draft: false
 ---
 
 <div class="lang-en">

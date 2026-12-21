@@ -6,7 +6,7 @@
 > ⚠️ **LinkedIn formatting rule**: LinkedIn does NOT support Markdown and collapses single line breaks. Everything below the "READY TO POST" marker uses a BLANK LINE between every block and `▸` as manual bullets. Copy it verbatim, keep the blank lines, do not re-wrap.
 
 > ⛔ **Before posting**
-> ▸ The blog post is still `draft: true` on branch `blog/oracle-vm-tailscale-cloudflare-tunnel`. The link 404s until it is merged to `master` and deployed.
+> ▸ Published 21 Dec 2026 (merged to `master`). Post on LinkedIn once the GitHub Pages deploy has finished and the link opens.
 > ▸ Claims I kept honest: the "open port 22 for my IP only, then delete the rule" path was tested. The "never open 22, cloud-init joins Tailscale" path and the tagged-node access policy were NOT tested. The post says so. If you test them first, update the post and the line near the end of this draft.
 > ▸ No real hostnames, IPs or OCIDs in the post or here. Keep it that way if you edit.
 
