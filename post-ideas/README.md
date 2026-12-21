@@ -23,19 +23,23 @@ Status values: `idea`, `branch started`, `draft`, `published`.
 | 9 | What a Quarkus API must be told behind a proxy | idea | Trust the forwarded headers, accept only expected Host values, take the real client IP from Cloudflare, set which pages may call the API | Rodamos `docs/arch-to-know.md` section 3. Read it in full first |
 | 10 | Running a small API on a home server: systemd units, a short deploy script and a backup you have restored | draft | Branch `blog/home-server-systemd-deploy-backup`. Units with `Restart=always`, the deploy script, the nightly `pg_dump` timer with `Persistent=true`, the 25 h heartbeat, one real restore. Untested: failed-build deploy, restore from the laptop copy. Merge only after rows 1a and 1b | Rodamos `infra/ser8/deploy.sh`, units, `scripts/backup.sh`, `docs/arch-to-know.md` section 8 |
 | 11 | Watching a home server from another machine with Beszel | idea | Hub and agent in SSH mode over Tailscale, agent bound to its Tailscale IP only. Trade-off of showing systemd services through a read-only D-Bus socket. Overlaps with post 3, so decide whether to merge them. Links to post 0 | Rodamos `docs/beszel-pattern.md`, `docs/monitoring.md` |
-| 12 | Passwordless SSH to a Windows 11 server and its WSL Ubuntu, over Tailscale | merged into 1a | Now Problem 4 of the always-on post (branch `blog/wsl2-always-on-server`). Still open before publishing: `KbdInteractiveAuthentication` and `AllowUsers` on Windows, and turning passwords off on the Windows server. Could become its own post later if it grows | `hosting-on-ser8/passwordless-ssh.md` (repo `/mydata/codes/2026/hosting-on-ser8`) |
+| 12 | Passwordless SSH to a Windows 11 server and its WSL Ubuntu, over Tailscale | merged into 1a | Now Problem 4 of the always-on post (branch `blog/wsl2-always-on-server`). Tested on 20 Dec 2026 (results in the post). Still open: leaving the Windows server on keys only, and a mixed-case account against a lowercase `AllowUsers`. Could become its own post later if it grows | `hosting-on-ser8/passwordless-ssh.md` (repo `/mydata/codes/2026/hosting-on-ser8`) |
 
 Suggested order after post 0: 1a, then 1b, then 3. Post 3 links to post 0.
 
 ## Notes to keep
 
-- **Windows OpenSSH and `KbdInteractiveAuthentication`.** Microsoft's docs list it
-  as not available on Windows, and say the only authentication methods are
-  `password` and `publickey`. My notes tell me to set it to `no` on Windows. Check
-  on the real machine before writing it in a post. Source:
-  https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_server_configuration
-- **`AllowUsers` on Windows.** Microsoft says account names must be lowercase. My
-  notes say to use the exact `whoami` name. Test before publishing.
+- **Windows OpenSSH and `KbdInteractiveAuthentication`.** Microsoft's docs list it as not
+  available on Windows and say the only authentication methods are `password` and
+  `publickey`. **Tested on 20 Dec 2026** (OpenSSH_9.5p2 for Windows): `sshd -t` accepts
+  it, and with `PasswordAuthentication no` only the server still offered
+  `keyboard-interactive`. Adding `KbdInteractiveAuthentication no` left `publickey` only.
+  Source: https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_server_configuration
+- **`AllowUsers` on Windows.** Microsoft says account names must be lowercase. **Tested on
+  20 Dec 2026:** it is enforced (`AllowUsers someoneelse` refused my key), and
+  `AllowUsers KIQUETAL` still let the lowercase account in. Not tested: a mixed-case account
+  against a lowercase pattern. The Windows server was restored to its original config and still
+  accepts passwords; turning them off for good is not decided.
 - **WSL idle shutdown.** `.wslconfig` has `instanceIdleTimeout` (default 15000 ms,
   `-1` disables) and, on Windows 11, `vmIdleTimeout` (default 60000 ms). Systemd in
   WSL is `[boot] systemd=true` in `/etc/wsl.conf`. Source:
@@ -54,4 +58,4 @@ Everything about the Windows 11 mini PC that runs the Rodamos API. Rows 1a and 1
 cover the Windows and WSL side. Suggested order for the rest: 8 and 10 first (no
 testing needed), then 11 together with row 3, then 6. Skipped on purpose: the load
 test (row 2), and Docker published ports bypassing the firewall (post 0 already
-covers binding to `127.0.0.1`). Row 12 (Windows OpenSSH and WSL, keys only) is now a section of post 1a. The two checks above must be tested on the real machine before 1a is published.
+covers binding to `127.0.0.1`). Row 12 (Windows OpenSSH and WSL, keys only) is now a section of post 1a. The two Windows OpenSSH checks above were tested on 20 Dec 2026. Deciding to leave the Windows server on keys only is still open.
