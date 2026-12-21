@@ -10,7 +10,7 @@ Status values: `idea`, `branch started`, `draft`, `published`.
 
 | # | Working title | Status | Angle | Source material |
 |---|---|---|---|---|
-| 0 | A server with no open ports: keys-only SSH, Tailscale and a Cloudflare tunnel on an Oracle free VM | draft | Branch `blog/oracle-vm-tailscale-cloudflare-tunnel`, not merged yet | `hosting-on-ser8/oracle-secure-vm-tailscale.md`, `cloudflare-tunnel-host-vs-docker.md` |
+| 0 | A server with no open ports: keys-only SSH, Tailscale and a Cloudflare tunnel on an Oracle free VM | published | Published 21 Dec 2026 from branch `blog/oracle-vm-tailscale-cloudflare-tunnel` | `hosting-on-ser8/oracle-secure-vm-tailscale.md`, `cloudflare-tunnel-host-vs-docker.md` |
 | 1a | WSL2 as an always-on server: idle timeouts, a boot task and Tailscale unattended mode | draft | Branch `blog/wsl2-always-on-server`. The power-cut incident. Does not repeat the keys-only part of post 0. Merge only after post 0 is published | Rodamos `infra/ser8/windows.ps1` steps 1 to 4 |
 | 1b | Who sets the clock under WSL2 | draft | Branch `blog/wsl2-clock-who-sets-it`. Windows w32time stopped, chrony fighting WSL's time daemon, 2,779 warnings in 24 h, 1 to 3 ms after the fix. Merge only after 1a | Rodamos `docs/arch-to-know.md` section 12, `docs/ser8-clock.drawio` |
 | 2 | The tunnel is the bottleneck, not the machine | idea | Move the API from a laptop to a home server and load test it. Direct to the server it handled thousands of requests per second. Through Cloudflare and the tunnel one client reached tens. One tunnel per machine | Rodamos `docs/arch-to-know.md` sections 10 and 11 |
