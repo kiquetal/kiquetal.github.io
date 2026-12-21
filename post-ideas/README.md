@@ -59,3 +59,19 @@ cover the Windows and WSL side. Suggested order for the rest: 8 and 10 first (no
 testing needed), then 11 together with row 3, then 6. Skipped on purpose: the load
 test (row 2), and Docker published ports bypassing the firewall (post 0 already
 covers binding to `127.0.0.1`). Row 12 (Windows OpenSSH and WSL, keys only) is now a section of post 1a. The two Windows OpenSSH checks above were tested on 20 Dec 2026. Deciding to leave the Windows server on keys only is still open.
+
+## Publishing order (set 20 Dec 2026)
+
+Merge a branch to `master` only when the posts it links to are already live, so no
+link is dead. Before each merge: set `draft: false`, check the `date` field, click
+the internal links, and follow the "Before posting" list in the LinkedIn draft.
+
+| Step | Post | Branch | Why here | Open before publishing |
+|---|---|---|---|---|
+| 1 | Row 0: Oracle VM, no open ports | `blog/oracle-vm-tailscale-cloudflare-tunnel` | The other three link to it | Its own untested rows are labeled in the post, so they do not block it |
+| 2 | Row 1a: WSL2 always-on server | `blog/wsl2-always-on-server` | Links to step 1 and to 1b | Decide whether to leave the Windows server on keys only. Update its infographic and LinkedIn draft, which still say "four settings" and skip SSH |
+| 2 | Row 1b: who sets the clock under WSL2 | `blog/wsl2-clock-who-sets-it` | Links to 1a and 1a links to it, so merge both in the same push | Nothing blocking |
+| 3 | Row 10: small API on a home server | `blog/home-server-systemd-deploy-backup` | Links to steps 1 and 2 | Labeled untested in the post: a failed-build deploy, a restore from the laptop copy |
+
+Space the LinkedIn posts a few days apart: 1a first, then 1b. Rows 3, 5, 6, 8, 9 and 11
+stay as ideas until they get a branch.
