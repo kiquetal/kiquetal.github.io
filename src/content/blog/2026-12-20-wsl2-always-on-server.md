@@ -55,7 +55,7 @@ IPs and IDs are left out on purpose.
 | No sleep or hibernate on AC power | yes |
 | Tailscale unattended mode after a power cut | yes (it was the failure that led to this setting) |
 | Asking each SSH server what it accepts, and the keys-only drop-in on Ubuntu in WSL | yes (18 Dec 2026) |
-| Admin key file with its permissions, and the two client aliases | yes |
+| Admin key file with its permissions, and the three client aliases (which `sshd` answers each one, host key fingerprint, `scp`) | yes (20 Dec 2026) |
 | Windows `KbdInteractiveAuthentication no` and `AllowUsers`, with a scheduled task that restored the file | yes (20 Dec 2026, see Problem 4) |
 | Leaving the Windows server on keys only | **no** (I restored the original, it still accepts passwords) |
 | A mixed-case account name against a lowercase `AllowUsers` pattern | **no** (my account is lowercase) |
@@ -187,18 +187,27 @@ wins. A file that sorts earlier, such as `50-cloud-init.conf` on cloud images, c
 still say `PasswordAuthentication yes`. Check the active value with
 `sudo sshd -T | grep -iE 'passwordauth|kbdinteractive|permitroot'`.
 
-**Two aliases on the client.** The aliases live only in the client's
-`~/.ssh/config`. Both reach the Windows `sshd`:
+**Three aliases on the client.** The aliases live only in the client's
+`~/.ssh/config`. The important part is which `sshd` answers each one:
 
 ```text
+# Windows host (administration): the Windows sshd
 Host win-host
-    HostName <tailscale-name-or-ip>
+    HostName <windows-tailscale-name>
     User <windows-user>
     IdentityFile ~/.ssh/id_ed25519
     IdentitiesOnly yes
 
-Host win-wsl
-    HostName <tailscale-name-or-ip>
+# Ubuntu in WSL: Ubuntu's own sshd, on its own Tailscale node
+Host wsl-ubuntu
+    HostName <wsl-tailscale-name>
+    User <linux-user>
+    IdentityFile ~/.ssh/id_ed25519
+    IdentitiesOnly yes
+
+# Ubuntu in WSL through the Windows sshd: the fallback
+Host wsl-via-windows
+    HostName <windows-tailscale-name>
     User <windows-user>
     IdentityFile ~/.ssh/id_ed25519
     IdentitiesOnly yes
@@ -206,10 +215,32 @@ Host win-wsl
     RemoteCommand wsl -d Ubuntu
 ```
 
-`RemoteCommand wsl -d Ubuntu` opens WSL for the second alias and leaves the Windows
-default shell (`cmd.exe`) alone, so scripts that expect it keep working. The same
-setting means you cannot add a command after `ssh win-wsl`. To run one command in
-WSL, use the first alias: `ssh win-host wsl -d Ubuntu -- <command>`.
+I first had only the Windows host and the `RemoteCommand` alias, and I called the
+second one "the WSL alias". It was not. It logs in through the **Windows** `sshd`
+and then starts Ubuntu, so the keys-only settings I had put on Ubuntu did not apply
+to it. I only saw this on 20 Dec 2026, when I asked each alias which server
+answered:
+
+| Alias | Server that answered |
+|---|---|
+| `win-host` | `OpenSSH_for_Windows_9.5` |
+| `wsl-via-windows` | `OpenSSH_for_Windows_9.5` |
+| `wsl-ubuntu` | `OpenSSH_10.2p1 Ubuntu` |
+
+You can ask the same way, without logging in:
+
+```bash
+ssh -v -o BatchMode=yes -o PreferredAuthentications=none <alias> true 2>&1 | grep -m1 'remote software version'
+```
+
+Before trusting the Ubuntu node the first time, I compared its host key with the one
+read inside Ubuntu (through the Windows route). The fingerprints matched.
+
+With `wsl-ubuntu`, `ssh`, `scp` and `ssh wsl-ubuntu <command>` work normally.
+With `wsl-via-windows` they do not: `RemoteCommand` means you cannot add a command
+after the alias, and SSH refuses with `Cannot execute command-line and remote
+command`. Use it only as a fallback when the Ubuntu node's Tailscale is down. To run
+one command in WSL through Windows, use `ssh win-host wsl -d Ubuntu -- <command>`.
 `IdentitiesOnly yes` avoids `Too many authentication failures` when an agent holds
 many keys.
 
@@ -250,15 +281,12 @@ identical to the original and the test tasks were deleted. **The server is back 
 accepting passwords.** Turning them off for good is a one-line decision I have not
 taken yet.
 
-**Two ways into WSL, and what each one protects.** On my machine the `ssh` alias for
-WSL points at the **Windows** host and uses `RemoteCommand wsl -d Ubuntu`. That
-login is checked by the Windows `sshd`, so the Ubuntu settings above do not apply to
-it. Ubuntu also has its own `sshd` and its own Tailscale node, and logging in to
-that name is checked by the Ubuntu settings. I confirmed on 20 Dec 2026 that the
-Ubuntu node offers only `publickey` and that `sshd -T` shows
-`passwordauthentication no`, `kbdinteractiveauthentication no` and
-`permitrootlogin no`. Keys only has to be set on the Windows `sshd` too, because the
-alias path goes through it.
+**Which `sshd` protects which path.** The Windows `sshd` still accepts passwords on my
+machine, and `wsl-via-windows` and `win-host` both go through it. Ubuntu's own
+`sshd` already offers only `publickey` (`sshd -T` shows `passwordauthentication no`,
+`kbdinteractiveauthentication no` and `permitrootlogin no`), and only `wsl-ubuntu`
+uses it. So keys only has to be set on the Windows `sshd` too, as long as an alias
+goes through it.
 
 <a id="limits"></a>
 
@@ -342,7 +370,7 @@ fuera nombres de host, IPs e IDs a propósito.
 | Sin suspensión ni hibernación en corriente alterna | sí |
 | Modo desatendido de Tailscale tras un corte de luz | sí (fue la falla que llevó a este ajuste) |
 | Preguntar a cada servidor SSH qué acepta, y el drop-in de solo llaves en Ubuntu dentro de WSL | sí (18 dic 2026) |
-| Archivo de llaves de administrador con sus permisos, y los dos alias del cliente | sí |
+| Archivo de llaves de administrador con sus permisos, y los tres alias del cliente (qué `sshd` responde a cada uno, huella de la llave de host, `scp`) | sí (20 dic 2026) |
 | `KbdInteractiveAuthentication no` y `AllowUsers` en Windows, con una tarea programada que restauraba el archivo | sí (20 dic 2026, ver Problema 4) |
 | Dejar el servidor de Windows solo con llaves | **no** (restauré el original, aún acepta contraseñas) |
 | Una cuenta con mayúsculas contra un patrón `AllowUsers` en minúsculas | **no** (mi cuenta está en minúsculas) |
@@ -474,17 +502,27 @@ un ajuste. Un archivo que ordena antes, como `50-cloud-init.conf` en imágenes d
 nube, aún puede decir `PasswordAuthentication yes`. Revisa el valor activo con
 `sudo sshd -T | grep -iE 'passwordauth|kbdinteractive|permitroot'`.
 
-**Dos alias en el cliente.** Los alias viven solo en el `~/.ssh/config` del cliente. Ambos llegan al `sshd` de Windows:
+**Tres alias en el cliente.** Los alias viven solo en el `~/.ssh/config` del cliente.
+Lo importante es qué `sshd` responde a cada uno:
 
 ```text
+# Anfitrión Windows (administración): el sshd de Windows
 Host win-host
-    HostName <nombre-tailscale-o-ip>
+    HostName <nombre-tailscale-windows>
     User <usuario-windows>
     IdentityFile ~/.ssh/id_ed25519
     IdentitiesOnly yes
 
-Host win-wsl
-    HostName <nombre-tailscale-o-ip>
+# Ubuntu en WSL: el sshd propio de Ubuntu, en su propio nodo de Tailscale
+Host wsl-ubuntu
+    HostName <nombre-tailscale-wsl>
+    User <usuario-linux>
+    IdentityFile ~/.ssh/id_ed25519
+    IdentitiesOnly yes
+
+# Ubuntu en WSL a través del sshd de Windows: el respaldo
+Host wsl-via-windows
+    HostName <nombre-tailscale-windows>
     User <usuario-windows>
     IdentityFile ~/.ssh/id_ed25519
     IdentitiesOnly yes
@@ -492,12 +530,34 @@ Host win-wsl
     RemoteCommand wsl -d Ubuntu
 ```
 
-`RemoteCommand wsl -d Ubuntu` abre WSL con el segundo alias y deja intacto el shell
-por defecto de Windows (`cmd.exe`), así que los scripts que lo esperan siguen
-funcionando. El mismo ajuste implica que no puedes agregar un comando después de
-`ssh win-wsl`. Para ejecutar un comando en WSL, usa el primer alias:
-`ssh win-host wsl -d Ubuntu -- <comando>`. `IdentitiesOnly yes` evita
-`Too many authentication failures` cuando un agente tiene muchas llaves.
+Al principio tenía solo el anfitrión Windows y el alias con `RemoteCommand`, y al
+segundo lo llamaba "el alias de WSL". No lo era. Entra por el `sshd` de **Windows** y
+después inicia Ubuntu, así que los ajustes de solo llaves que puse en Ubuntu no le
+aplicaban. Lo noté recién el 20 de diciembre de 2026, cuando le pregunté a cada alias
+qué servidor respondía:
+
+| Alias | Servidor que respondió |
+|---|---|
+| `win-host` | `OpenSSH_for_Windows_9.5` |
+| `wsl-via-windows` | `OpenSSH_for_Windows_9.5` |
+| `wsl-ubuntu` | `OpenSSH_10.2p1 Ubuntu` |
+
+Puedes preguntarlo igual, sin iniciar sesión:
+
+```bash
+ssh -v -o BatchMode=yes -o PreferredAuthentications=none <alias> true 2>&1 | grep -m1 'remote software version'
+```
+
+Antes de confiar en el nodo de Ubuntu por primera vez, comparé su llave de host con la
+leída dentro de Ubuntu (por la ruta de Windows). Las huellas coincidieron.
+
+Con `wsl-ubuntu`, `ssh`, `scp` y `ssh wsl-ubuntu <comando>` funcionan normalmente. Con
+`wsl-via-windows` no: `RemoteCommand` impide agregar un comando después del alias, y
+SSH se niega con `Cannot execute command-line and remote command`. Úsalo solo como
+respaldo cuando el Tailscale del nodo de Ubuntu esté caído. Para ejecutar un comando en
+WSL a través de Windows, usa `ssh win-host wsl -d Ubuntu -- <comando>`.
+`IdentitiesOnly yes` evita `Too many authentication failures` cuando un agente tiene
+muchas llaves.
 
 **Opcional: solo direcciones de Tailscale.** La regla del firewall de Windows para
 SSH puede aceptar el puerto 22 solo desde el rango de Tailscale:
@@ -537,15 +597,12 @@ archivo quedó idéntico al original y las tareas de prueba se borraron. **El se
 volvió a aceptar contraseñas.** Apagarlas de forma definitiva es una decisión de una
 línea que todavía no tomé.
 
-**Dos caminos hacia WSL, y qué protege cada uno.** En mi máquina el alias `ssh` de WSL
-apunta al anfitrión **Windows** y usa `RemoteCommand wsl -d Ubuntu`. Ese login lo
-revisa el `sshd` de Windows, así que los ajustes de Ubuntu de arriba no le aplican.
-Ubuntu también tiene su propio `sshd` y su propio nodo de Tailscale, y entrar a ese
-nombre lo revisan los ajustes de Ubuntu. Confirmé el 20 de diciembre de 2026 que el
-nodo de Ubuntu ofrece solo `publickey` y que `sshd -T` muestra
-`passwordauthentication no`, `kbdinteractiveauthentication no` y
-`permitrootlogin no`. Solo llaves hay que ponerlo también en el `sshd` de Windows,
-porque el camino del alias pasa por él.
+**Qué `sshd` protege qué camino.** El `sshd` de Windows aún acepta contraseñas en mi
+máquina, y tanto `wsl-via-windows` como `win-host` pasan por él. El `sshd` propio de
+Ubuntu ya ofrece solo `publickey` (`sshd -T` muestra `passwordauthentication no`,
+`kbdinteractiveauthentication no` y `permitrootlogin no`), y solo `wsl-ubuntu` lo
+usa. Así que solo llaves hay que ponerlo también en el `sshd` de Windows, mientras
+algún alias pase por él.
 
 <a id="limites"></a>
 
