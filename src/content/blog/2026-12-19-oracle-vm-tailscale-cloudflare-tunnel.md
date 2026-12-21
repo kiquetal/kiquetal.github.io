@@ -100,7 +100,7 @@ The VM starts every connection itself. Oracle remembers each outbound
 connection and lets the replies in, so Tailscale and the tunnel work with no
 inbound rule.
 
-![Final state: no inbound path, Tailscale for me, Cloudflare tunnel for visitors](/blog/2026-12-19-oracle-vm-tailscale-cloudflare-tunnel/final-state.png)
+![Final state: no inbound path, Tailscale for me, Cloudflare tunnel for visitors](/blog/2026-12-19-oracle-vm-tailscale-cloudflare-tunnel/final-state.png?v=1)
 
 <a id="aws-oci"></a>
 
@@ -228,7 +228,7 @@ Port 22 is closed from Step 2, and I need it for a few minutes to install
 Tailscale. So I open it for my own address only, and then remove it. This is how
 I built the real VM.
 
-![Port 22 lifecycle: open for my IP only, install Tailscale, delete the rule, verify](/blog/2026-12-19-oracle-vm-tailscale-cloudflare-tunnel/port-22-lifecycle.png)
+![Port 22 lifecycle: open for my IP only, install Tailscale, delete the rule, verify](/blog/2026-12-19-oracle-vm-tailscale-cloudflare-tunnel/port-22-lifecycle.png?v=1)
 
 **1. Open port 22 for me only.** Add an NSG ingress rule: TCP 22 from
 `<your-ip>/32`, never `0.0.0.0/0`. The image's iptables already allows 22, so
@@ -346,7 +346,7 @@ two rules with the same hostname:
 ^/api/(entry-page$|status-page/)
 ```
 
-![Tunnel path rules: matching paths go through the tunnel, everything else gets a 404 at Cloudflare](/blog/2026-12-19-oracle-vm-tailscale-cloudflare-tunnel/tunnel-path-rules.png)
+![Tunnel path rules: matching paths go through the tunnel, everything else gets a 404 at Cloudflare](/blog/2026-12-19-oracle-vm-tailscale-cloudflare-tunnel/tunnel-path-rules.png?v=1)
 
 To find the paths the public part needs, open it in a browser and list
 everything it loads in the network tab. Allow those prefixes and nothing else.
@@ -605,7 +605,7 @@ marcadas como tales. Pruébalas en una VM desechable antes de depender de ellas.
 La VM inicia todas las conexiones. Oracle recuerda cada conexión saliente y deja
 entrar las respuestas, así que Tailscale y el túnel funcionan sin regla de entrada.
 
-![Estado final: sin entrada, Tailscale para mí, túnel de Cloudflare para visitantes](/blog/2026-12-19-oracle-vm-tailscale-cloudflare-tunnel/final-state.png)
+![Estado final: sin entrada, Tailscale para mí, túnel de Cloudflare para visitantes](/blog/2026-12-19-oracle-vm-tailscale-cloudflare-tunnel/final-state.png?v=1)
 
 <a id="aws-oci-es"></a>
 
@@ -733,7 +733,7 @@ El puerto 22 está cerrado desde el Paso 2, y lo necesito unos minutos para
 instalar Tailscale. Entonces lo abro solo para mi propia dirección y después lo
 quito. Así construí la VM real.
 
-![Ciclo de vida del puerto 22: abierto solo para mi IP, instalar Tailscale, borrar la regla, verificar](/blog/2026-12-19-oracle-vm-tailscale-cloudflare-tunnel/port-22-lifecycle.png)
+![Ciclo de vida del puerto 22: abierto solo para mi IP, instalar Tailscale, borrar la regla, verificar](/blog/2026-12-19-oracle-vm-tailscale-cloudflare-tunnel/port-22-lifecycle.png?v=1)
 
 **1. Abrir el puerto 22 solo para mí.** Agrega una regla de entrada al NSG: TCP 22
 desde `<your-ip>/32`, nunca `0.0.0.0/0`. El iptables de la imagen ya permite el
@@ -853,7 +853,7 @@ reglas con el mismo hostname:
 ^/api/(entry-page$|status-page/)
 ```
 
-![Reglas de ruta del túnel: las rutas que coinciden pasan por el túnel, el resto recibe 404 en Cloudflare](/blog/2026-12-19-oracle-vm-tailscale-cloudflare-tunnel/tunnel-path-rules.png)
+![Reglas de ruta del túnel: las rutas que coinciden pasan por el túnel, el resto recibe 404 en Cloudflare](/blog/2026-12-19-oracle-vm-tailscale-cloudflare-tunnel/tunnel-path-rules.png?v=1)
 
 Para encontrar las rutas que necesita la parte pública, ábrela en el navegador y
 lista todo lo que carga en la pestaña de red. Permite esos prefijos y nada más.
