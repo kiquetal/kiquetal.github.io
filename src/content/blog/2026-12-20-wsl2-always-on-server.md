@@ -56,7 +56,9 @@ IPs and IDs are left out on purpose.
 | Tailscale unattended mode after a power cut | yes (it was the failure that led to this setting) |
 | Asking each SSH server what it accepts, and the keys-only drop-in on Ubuntu in WSL | yes (18 Dec 2026) |
 | Admin key file with its permissions, and the two client aliases | yes |
-| Windows `KbdInteractiveAuthentication no` and `AllowUsers`, and turning passwords off on Windows | **no** (see Problem 4) |
+| Windows `KbdInteractiveAuthentication no` and `AllowUsers`, with a scheduled task that restored the file | yes (20 Dec 2026, see Problem 4) |
+| Leaving the Windows server on keys only | **no** (I restored the original, it still accepts passwords) |
+| A mixed-case account name against a lowercase `AllowUsers` pattern | **no** (my account is lowercase) |
 | Behavior after a long Windows Update restart cycle | **no** |
 
 <a id="idle"></a>
@@ -186,7 +188,7 @@ still say `PasswordAuthentication yes`. Check the active value with
 `sudo sshd -T | grep -iE 'passwordauth|kbdinteractive|permitroot'`.
 
 **Two aliases on the client.** The aliases live only in the client's
-`~/.ssh/config`:
+`~/.ssh/config`. Both reach the Windows `sshd`:
 
 ```text
 Host win-host
@@ -220,15 +222,43 @@ Set-NetFirewallRule -Name sshd -RemoteAddress 100.64.0.0/10
 
 If you lose access, reset it with `Set-NetFirewallRule -Name sshd -RemoteAddress Any`.
 
-**What I did not settle.** Microsoft's page says the only authentication methods
-available in Windows OpenSSH are `password` and `publickey`, and it lists
-`KbdInteractiveAuthentication` among the arguments that are not available. Yet my
-server offered `keyboard-interactive`. I have not tested whether
-`KbdInteractiveAuthentication no` changes anything on Windows. Do not trust the
-setting, trust the test command above. The same goes for `AllowUsers`: Microsoft
-says account names must be lowercase, and my notes say to use the exact name that
-`whoami` prints. Test both on your machine. As of my notes, the Windows server still
-accepted passwords. Turning that off on Windows is the part I have not finished.
+**What I tested on the Windows server (20 Dec 2026).** Microsoft's page says the only
+authentication methods in Windows OpenSSH are `password` and `publickey`, and it
+lists `KbdInteractiveAuthentication` as not available. On my build
+(`OpenSSH_9.5p2 for Windows`) that did not match what I saw. I changed the live
+`sshd_config`, restarted `sshd` and asked what the server offers after each step:
+
+| Setting above the `Match` block | What the server offered |
+|---|---|
+| Stock file | `publickey,password,keyboard-interactive` |
+| `PasswordAuthentication no` only | `publickey,keyboard-interactive` |
+| plus `KbdInteractiveAuthentication no` | `publickey` only, and key login still worked |
+
+So `sshd -t` accepted `KbdInteractiveAuthentication no`, and it was the line that
+removed the last password path. With only `PasswordAuthentication no`, a password
+can still be typed through keyboard-interactive.
+
+`AllowUsers` was enforced: with `AllowUsers someoneelse` my key login was refused.
+With `AllowUsers KIQUETAL` (upper case) the lower-case account `kiquetal` still
+logged in, so on this build the match ignored case in that direction. Microsoft
+says account names must be lowercase. My account name is already lowercase, so I
+could not test a mixed-case account against a lowercase pattern.
+
+I ran each step from a scheduled task that restored the original file by itself a
+few minutes later, so a bad line could not lock me out. At the end the file was
+identical to the original and the test tasks were deleted. **The server is back to
+accepting passwords.** Turning them off for good is a one-line decision I have not
+taken yet.
+
+**Two ways into WSL, and what each one protects.** On my machine the `ssh` alias for
+WSL points at the **Windows** host and uses `RemoteCommand wsl -d Ubuntu`. That
+login is checked by the Windows `sshd`, so the Ubuntu settings above do not apply to
+it. Ubuntu also has its own `sshd` and its own Tailscale node, and logging in to
+that name is checked by the Ubuntu settings. I confirmed on 20 Dec 2026 that the
+Ubuntu node offers only `publickey` and that `sshd -T` shows
+`passwordauthentication no`, `kbdinteractiveauthentication no` and
+`permitrootlogin no`. Keys only has to be set on the Windows `sshd` too, because the
+alias path goes through it.
 
 <a id="limits"></a>
 
@@ -313,7 +343,9 @@ fuera nombres de host, IPs e IDs a propósito.
 | Modo desatendido de Tailscale tras un corte de luz | sí (fue la falla que llevó a este ajuste) |
 | Preguntar a cada servidor SSH qué acepta, y el drop-in de solo llaves en Ubuntu dentro de WSL | sí (18 dic 2026) |
 | Archivo de llaves de administrador con sus permisos, y los dos alias del cliente | sí |
-| `KbdInteractiveAuthentication no` y `AllowUsers` en Windows, y apagar las contraseñas en Windows | **no** (ver Problema 4) |
+| `KbdInteractiveAuthentication no` y `AllowUsers` en Windows, con una tarea programada que restauraba el archivo | sí (20 dic 2026, ver Problema 4) |
+| Dejar el servidor de Windows solo con llaves | **no** (restauré el original, aún acepta contraseñas) |
+| Una cuenta con mayúsculas contra un patrón `AllowUsers` en minúsculas | **no** (mi cuenta está en minúsculas) |
 | Comportamiento tras un ciclo largo de reinicio por Windows Update | **no** |
 
 <a id="inactividad"></a>
@@ -442,7 +474,7 @@ un ajuste. Un archivo que ordena antes, como `50-cloud-init.conf` en imágenes d
 nube, aún puede decir `PasswordAuthentication yes`. Revisa el valor activo con
 `sudo sshd -T | grep -iE 'passwordauth|kbdinteractive|permitroot'`.
 
-**Dos alias en el cliente.** Los alias viven solo en el `~/.ssh/config` del cliente:
+**Dos alias en el cliente.** Los alias viven solo en el `~/.ssh/config` del cliente. Ambos llegan al `sshd` de Windows:
 
 ```text
 Host win-host
@@ -476,15 +508,44 @@ Set-NetFirewallRule -Name sshd -RemoteAddress 100.64.0.0/10
 
 Si pierdes el acceso, restablécela con `Set-NetFirewallRule -Name sshd -RemoteAddress Any`.
 
-**Lo que no resolví.** La página de Microsoft dice que los únicos métodos de
-autenticación disponibles en OpenSSH de Windows son `password` y `publickey`, y lista
-`KbdInteractiveAuthentication` entre los argumentos que no están disponibles. Aun así,
-mi servidor ofreció `keyboard-interactive`. No probé si
-`KbdInteractiveAuthentication no` cambia algo en Windows. No confíes en el ajuste,
-confía en el comando de prueba de arriba. Lo mismo con `AllowUsers`: Microsoft dice
-que los nombres de cuenta deben ir en minúsculas, y mis notas dicen que use el nombre
-exacto que imprime `whoami`. Prueba ambos en tu máquina. Según mis notas, el servidor
-de Windows aún aceptaba contraseñas. Apagarlas en Windows es la parte que no terminé.
+**Lo que probé en el servidor de Windows (20 dic 2026).** La página de Microsoft dice
+que los únicos métodos de autenticación en OpenSSH de Windows son `password` y
+`publickey`, y lista `KbdInteractiveAuthentication` como no disponible. En mi
+versión (`OpenSSH_9.5p2 for Windows`) eso no coincidió con lo que vi. Cambié el
+`sshd_config` real, reinicié `sshd` y pregunté qué ofrece el servidor tras cada paso:
+
+| Ajuste sobre el bloque `Match` | Lo que ofreció el servidor |
+|---|---|
+| Archivo original | `publickey,password,keyboard-interactive` |
+| Solo `PasswordAuthentication no` | `publickey,keyboard-interactive` |
+| más `KbdInteractiveAuthentication no` | solo `publickey`, y el login con llave siguió funcionando |
+
+Así que `sshd -t` aceptó `KbdInteractiveAuthentication no`, y esa línea fue la que
+quitó el último camino de contraseña. Con solo `PasswordAuthentication no`, aún se
+puede escribir una contraseña por keyboard-interactive.
+
+`AllowUsers` se aplicó: con `AllowUsers someoneelse` mi login con llave fue
+rechazado. Con `AllowUsers KIQUETAL` (mayúsculas) la cuenta en minúsculas `kiquetal`
+entró igual, así que en esta versión la coincidencia ignoró las mayúsculas en esa
+dirección. Microsoft dice que los nombres de cuenta deben ir en minúsculas. Mi cuenta
+ya está en minúsculas, así que no pude probar una cuenta con mayúsculas contra un
+patrón en minúsculas.
+
+Ejecuté cada paso desde una tarea programada que restauraba el archivo original por
+sí sola unos minutos después, para que una línea mala no me dejara fuera. Al final el
+archivo quedó idéntico al original y las tareas de prueba se borraron. **El servidor
+volvió a aceptar contraseñas.** Apagarlas de forma definitiva es una decisión de una
+línea que todavía no tomé.
+
+**Dos caminos hacia WSL, y qué protege cada uno.** En mi máquina el alias `ssh` de WSL
+apunta al anfitrión **Windows** y usa `RemoteCommand wsl -d Ubuntu`. Ese login lo
+revisa el `sshd` de Windows, así que los ajustes de Ubuntu de arriba no le aplican.
+Ubuntu también tiene su propio `sshd` y su propio nodo de Tailscale, y entrar a ese
+nombre lo revisan los ajustes de Ubuntu. Confirmé el 20 de diciembre de 2026 que el
+nodo de Ubuntu ofrece solo `publickey` y que `sshd -T` muestra
+`passwordauthentication no`, `kbdinteractiveauthentication no` y
+`permitrootlogin no`. Solo llaves hay que ponerlo también en el `sshd` de Windows,
+porque el camino del alias pasa por él.
 
 <a id="limites"></a>
 
