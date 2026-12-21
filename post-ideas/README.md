@@ -68,10 +68,12 @@ the internal links, and follow the "Before posting" list in the LinkedIn draft.
 
 | Step | Post | Branch | Why here | Open before publishing |
 |---|---|---|---|---|
-| 1 | Row 0: Oracle VM, no open ports | `blog/oracle-vm-tailscale-cloudflare-tunnel` | The other three link to it | Its own untested rows are labeled in the post, so they do not block it |
+| 1 | Row 0: Oracle VM, no open ports | `blog/oracle-vm-tailscale-cloudflare-tunnel` | **Published 21 Dec 2026** (`date` set to 2026-12-21, URL keeps the 12-19 slug). LinkedIn post: `linkedin-drafts/2026-12-19-oracle-vm-tailscale-cloudflare-tunnel.md` | Done. Untested rows stay labeled in the post |
 | 2 | Row 1a: WSL2 always-on server | `blog/wsl2-always-on-server` | Links to step 1 and to 1b | Decide whether to leave the Windows server on keys only. Update its infographic and LinkedIn draft, which still say "four settings" and skip SSH |
 | 2 | Row 1b: who sets the clock under WSL2 | `blog/wsl2-clock-who-sets-it` | Links to 1a and 1a links to it, so merge both in the same push | Nothing blocking |
 | 3 | Row 10: small API on a home server | `blog/home-server-systemd-deploy-backup` | Links to steps 1 and 2 | Labeled untested in the post: a failed-build deploy, a restore from the laptop copy |
+
+Next: step 2 (rows 1a and 1b, merged in the same push) once the open items in its row are settled.
 
 Space the LinkedIn posts a few days apart: 1a first, then 1b. Rows 3, 5, 6, 8, 9 and 11
 stay as ideas until they get a branch.
