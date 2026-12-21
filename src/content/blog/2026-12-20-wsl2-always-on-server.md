@@ -6,7 +6,7 @@ excerpt:
   en: 'I run an API in Ubuntu on WSL2 on a Windows 11 mini PC. Out of the box WSL stops when idle, nothing starts after a reboot, and a power cut left Tailscale offline. These are the four Windows-side settings that fixed it.'
   es: 'Corro una API en Ubuntu sobre WSL2 en un mini PC con Windows 11. De fábrica WSL se detiene cuando está inactivo, nada arranca tras un reinicio y un corte de luz dejó a Tailscale sin conexión. Estos son los cuatro ajustes del lado de Windows que lo arreglaron.'
 date: 2026-12-20
-tags: ['wsl2', 'windows', 'homelab', 'tailscale', 'linux']
+tags: ['wsl2', 'windows', 'homelab', 'tailscale', 'ssh', 'linux']
 draft: true
 ---
 
@@ -17,7 +17,7 @@ services run in Ubuntu on WSL2 with systemd. WSL is built for a developer who si
 at the keyboard, not for a server, so two things went wrong in the first week: WSL
 stopped by itself, and nothing came back after a power cut.
 
-This post covers only the Windows side. The keys-only SSH, Tailscale and Cloudflare
+This post covers only the Windows side, including how to log in over SSH with keys only. The keys-only SSH, Tailscale and Cloudflare
 tunnel setup is in
 [the Oracle VM post](/blog/2026-12-19-oracle-vm-tailscale-cloudflare-tunnel), and I
 do not repeat it. The clock problem has its own post:
@@ -37,6 +37,7 @@ IPs and IDs are left out on purpose.
 - [Problem 1: WSL stops when idle](#idle)
 - [Problem 2: nothing starts after a reboot](#boot)
 - [Problem 3: Tailscale offline after a power cut](#tailscale)
+- [Problem 4: reaching it over SSH, keys only](#ssh)
 - [What this does not solve](#limits)
 - [Traps](#traps)
 - [Fact-check & resources](#fact-check)
@@ -53,7 +54,9 @@ IPs and IDs are left out on purpose.
 | Boot task that starts the distro with nobody logged in | yes (Windows restart, services back in about 4 minutes) |
 | No sleep or hibernate on AC power | yes |
 | Tailscale unattended mode after a power cut | yes (it was the failure that led to this setting) |
-| Windows OpenSSH `KbdInteractiveAuthentication` and `AllowUsers` details | **no** (not covered here) |
+| Asking each SSH server what it accepts, and the keys-only drop-in on Ubuntu in WSL | yes (18 Dec 2026) |
+| Admin key file with its permissions, and the two client aliases | yes |
+| Windows `KbdInteractiveAuthentication no` and `AllowUsers`, and turning passwords off on Windows | **no** (see Problem 4) |
 | Behavior after a long Windows Update restart cycle | **no** |
 
 <a id="idle"></a>
@@ -128,6 +131,105 @@ otherwise:
 
 To undo it: `tailscale set --unattended=false`.
 
+<a id="ssh"></a>
+
+## Problem 4: reaching it over SSH, keys only
+
+A server nobody can log in to is not useful, and one that accepts passwords is a
+risk. Here the Windows host and the Ubuntu inside WSL are **two separate SSH
+servers**, each with its own settings. Turning passwords off on one does not change
+the other. Tailscale already limits who can reach either, but keys only is worth
+setting on both.
+
+**What I found on 18 Dec 2026.** I asked each server what it accepts, without
+sending any password:
+
+```bash
+ssh -o BatchMode=yes -o PreferredAuthentications=password -o PubkeyAuthentication=no <host> true
+```
+
+The Windows server answered `Permission denied (publickey,password,keyboard-interactive)`.
+The Ubuntu server answered `Permission denied (publickey)`. If the list contains
+`password` or `keyboard-interactive`, that server still accepts passwords.
+
+**Windows (OpenSSH Server).**
+
+- A user in the Administrators group is read from
+  `C:\ProgramData\ssh\administrators_authorized_keys`, not from
+  `~\.ssh\authorized_keys`. Microsoft's page says the same.
+- That file must be accessible only by `SYSTEM` and `Administrators`. Otherwise
+  `sshd` ignores it silently and keeps asking for a password:
+
+```powershell
+icacls $env:ProgramData\ssh\administrators_authorized_keys /inheritance:r /grant "SYSTEM:F" /grant "Administrators:F"
+```
+
+- Settings go in `C:\ProgramData\ssh\sshd_config`, **above** any `Match` block. A
+  line placed below `Match Group administrators` applies only to that group.
+- Restart with `Restart-Service sshd`, and keep one working session open while you
+  test.
+
+**Ubuntu in WSL.** Use a drop-in file and leave the main file alone:
+
+```bash
+sudo tee /etc/ssh/sshd_config.d/10-keys-only.conf <<'EOF'
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+EOF
+sudo systemctl restart ssh
+```
+
+Ubuntu reads the drop-in files first, and the **first** value found for a setting
+wins. A file that sorts earlier, such as `50-cloud-init.conf` on cloud images, can
+still say `PasswordAuthentication yes`. Check the active value with
+`sudo sshd -T | grep -iE 'passwordauth|kbdinteractive|permitroot'`.
+
+**Two aliases on the client.** The aliases live only in the client's
+`~/.ssh/config`:
+
+```text
+Host win-host
+    HostName <tailscale-name-or-ip>
+    User <windows-user>
+    IdentityFile ~/.ssh/id_ed25519
+    IdentitiesOnly yes
+
+Host win-wsl
+    HostName <tailscale-name-or-ip>
+    User <windows-user>
+    IdentityFile ~/.ssh/id_ed25519
+    IdentitiesOnly yes
+    RequestTTY yes
+    RemoteCommand wsl -d Ubuntu
+```
+
+`RemoteCommand wsl -d Ubuntu` opens WSL for the second alias and leaves the Windows
+default shell (`cmd.exe`) alone, so scripts that expect it keep working. The same
+setting means you cannot add a command after `ssh win-wsl`. To run one command in
+WSL, use the first alias: `ssh win-host wsl -d Ubuntu -- <command>`.
+`IdentitiesOnly yes` avoids `Too many authentication failures` when an agent holds
+many keys.
+
+**Optional: Tailscale addresses only.** The Windows firewall rule for SSH can accept
+port 22 only from the Tailscale range:
+
+```powershell
+Set-NetFirewallRule -Name sshd -RemoteAddress 100.64.0.0/10
+```
+
+If you lose access, reset it with `Set-NetFirewallRule -Name sshd -RemoteAddress Any`.
+
+**What I did not settle.** Microsoft's page says the only authentication methods
+available in Windows OpenSSH are `password` and `publickey`, and it lists
+`KbdInteractiveAuthentication` among the arguments that are not available. Yet my
+server offered `keyboard-interactive`. I have not tested whether
+`KbdInteractiveAuthentication no` changes anything on Windows. Do not trust the
+setting, trust the test command above. The same goes for `AllowUsers`: Microsoft
+says account names must be lowercase, and my notes say to use the exact name that
+`whoami` prints. Test both on your machine. As of my notes, the Windows server still
+accepted passwords. Turning that off on Windows is the part I have not finished.
+
 <a id="limits"></a>
 
 ## What this does not solve
@@ -155,6 +257,7 @@ Everything above ran on my machine. Where Microsoft's documents state a default,
 this is what they say:
 
 - WSL configuration: `instanceIdleTimeout` (default 15000 ms, `-1` disables) and, on Windows 11, `vmIdleTimeout` (default 60000 ms) are set in `.wslconfig`. Systemd is `[boot] systemd=true` in `/etc/wsl.conf`. [Advanced settings configuration in WSL](https://learn.microsoft.com/en-us/windows/wsl/wsl-config)
+- Windows OpenSSH server: `administrators_authorized_keys` and its permissions, `password` and `publickey` as the only authentication methods, `KbdInteractiveAuthentication` listed as not available, and lowercase account names for `AllowUsers`. [OpenSSH Server configuration for Windows](https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_server_configuration)
 - Tailscale unattended mode on Windows: [Tailscale CLI, `set --unattended`](https://tailscale.com/kb/1080/cli)
 
 I checked these pages on 20 Dec 2026. The WSL page documents `-1` only for
@@ -171,7 +274,7 @@ Los servicios corren en Ubuntu sobre WSL2 con systemd. WSL está pensado para un
 desarrollador sentado frente al teclado, no para un servidor, así que en la primera
 semana fallaron dos cosas: WSL se detuvo solo y nada volvió tras un corte de luz.
 
-Este post cubre solo el lado de Windows. La configuración de SSH solo con llaves,
+Este post cubre solo el lado de Windows, incluido cómo entrar por SSH solo con llaves. La configuración de SSH solo con llaves,
 Tailscale y el túnel de Cloudflare está en
 [el post de la VM de Oracle](/blog/2026-12-19-oracle-vm-tailscale-cloudflare-tunnel)
 y no la repito. El problema del reloj tiene su propio post:
@@ -191,6 +294,7 @@ fuera nombres de host, IPs e IDs a propósito.
 - [Problema 1: WSL se detiene por inactividad](#inactividad)
 - [Problema 2: nada arranca tras un reinicio](#arranque)
 - [Problema 3: Tailscale sin conexión tras un corte de luz](#tailscale-es)
+- [Problema 4: llegar por SSH, solo con llaves](#ssh-es)
 - [Qué no resuelve esto](#limites)
 - [Trampas](#trampas)
 - [Verificación de datos y recursos](#verificacion)
@@ -207,7 +311,9 @@ fuera nombres de host, IPs e IDs a propósito.
 | Tarea de arranque que inicia la distro sin sesión iniciada | sí (reinicio de Windows, servicios de vuelta en unos 4 minutos) |
 | Sin suspensión ni hibernación en corriente alterna | sí |
 | Modo desatendido de Tailscale tras un corte de luz | sí (fue la falla que llevó a este ajuste) |
-| Detalles de `KbdInteractiveAuthentication` y `AllowUsers` en OpenSSH de Windows | **no** (no se cubre aquí) |
+| Preguntar a cada servidor SSH qué acepta, y el drop-in de solo llaves en Ubuntu dentro de WSL | sí (18 dic 2026) |
+| Archivo de llaves de administrador con sus permisos, y los dos alias del cliente | sí |
+| `KbdInteractiveAuthentication no` y `AllowUsers` en Windows, y apagar las contraseñas en Windows | **no** (ver Problema 4) |
 | Comportamiento tras un ciclo largo de reinicio por Windows Update | **no** |
 
 <a id="inactividad"></a>
@@ -282,6 +388,104 @@ sesión, salvo que se le indique otra cosa:
 
 Para deshacerlo: `tailscale set --unattended=false`.
 
+<a id="ssh-es"></a>
+
+## Problema 4: llegar por SSH, solo con llaves
+
+Un servidor al que nadie puede entrar no sirve, y uno que acepta contraseñas es un
+riesgo. Aquí el anfitrión Windows y el Ubuntu dentro de WSL son **dos servidores SSH
+distintos**, cada uno con su propia configuración. Apagar las contraseñas en uno no
+cambia el otro. Tailscale ya limita quién llega a cualquiera de los dos, pero solo
+llaves conviene en ambos.
+
+**Lo que encontré el 18 de diciembre de 2026.** Le pregunté a cada servidor qué
+acepta, sin enviar ninguna contraseña:
+
+```bash
+ssh -o BatchMode=yes -o PreferredAuthentications=password -o PubkeyAuthentication=no <host> true
+```
+
+El servidor de Windows respondió `Permission denied (publickey,password,keyboard-interactive)`.
+El servidor de Ubuntu respondió `Permission denied (publickey)`. Si la lista contiene
+`password` o `keyboard-interactive`, ese servidor aún acepta contraseñas.
+
+**Windows (OpenSSH Server).**
+
+- A un usuario del grupo Administradores se le lee
+  `C:\ProgramData\ssh\administrators_authorized_keys`, no
+  `~\.ssh\authorized_keys`. La página de Microsoft dice lo mismo.
+- Ese archivo debe ser accesible solo por `SYSTEM` y `Administrators`. Si no,
+  `sshd` lo ignora en silencio y sigue pidiendo contraseña:
+
+```powershell
+icacls $env:ProgramData\ssh\administrators_authorized_keys /inheritance:r /grant "SYSTEM:F" /grant "Administrators:F"
+```
+
+- Los ajustes van en `C:\ProgramData\ssh\sshd_config`, **por encima** de cualquier
+  bloque `Match`. Una línea debajo de `Match Group administrators` se aplica solo a
+  ese grupo.
+- Reinicia con `Restart-Service sshd` y mantén una sesión abierta mientras pruebas.
+
+**Ubuntu en WSL.** Usa un archivo drop-in y deja intacto el archivo principal:
+
+```bash
+sudo tee /etc/ssh/sshd_config.d/10-keys-only.conf <<'EOF'
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+EOF
+sudo systemctl restart ssh
+```
+
+Ubuntu lee primero los archivos drop-in, y gana el **primer** valor encontrado para
+un ajuste. Un archivo que ordena antes, como `50-cloud-init.conf` en imágenes de
+nube, aún puede decir `PasswordAuthentication yes`. Revisa el valor activo con
+`sudo sshd -T | grep -iE 'passwordauth|kbdinteractive|permitroot'`.
+
+**Dos alias en el cliente.** Los alias viven solo en el `~/.ssh/config` del cliente:
+
+```text
+Host win-host
+    HostName <nombre-tailscale-o-ip>
+    User <usuario-windows>
+    IdentityFile ~/.ssh/id_ed25519
+    IdentitiesOnly yes
+
+Host win-wsl
+    HostName <nombre-tailscale-o-ip>
+    User <usuario-windows>
+    IdentityFile ~/.ssh/id_ed25519
+    IdentitiesOnly yes
+    RequestTTY yes
+    RemoteCommand wsl -d Ubuntu
+```
+
+`RemoteCommand wsl -d Ubuntu` abre WSL con el segundo alias y deja intacto el shell
+por defecto de Windows (`cmd.exe`), así que los scripts que lo esperan siguen
+funcionando. El mismo ajuste implica que no puedes agregar un comando después de
+`ssh win-wsl`. Para ejecutar un comando en WSL, usa el primer alias:
+`ssh win-host wsl -d Ubuntu -- <comando>`. `IdentitiesOnly yes` evita
+`Too many authentication failures` cuando un agente tiene muchas llaves.
+
+**Opcional: solo direcciones de Tailscale.** La regla del firewall de Windows para
+SSH puede aceptar el puerto 22 solo desde el rango de Tailscale:
+
+```powershell
+Set-NetFirewallRule -Name sshd -RemoteAddress 100.64.0.0/10
+```
+
+Si pierdes el acceso, restablécela con `Set-NetFirewallRule -Name sshd -RemoteAddress Any`.
+
+**Lo que no resolví.** La página de Microsoft dice que los únicos métodos de
+autenticación disponibles en OpenSSH de Windows son `password` y `publickey`, y lista
+`KbdInteractiveAuthentication` entre los argumentos que no están disponibles. Aun así,
+mi servidor ofreció `keyboard-interactive`. No probé si
+`KbdInteractiveAuthentication no` cambia algo en Windows. No confíes en el ajuste,
+confía en el comando de prueba de arriba. Lo mismo con `AllowUsers`: Microsoft dice
+que los nombres de cuenta deben ir en minúsculas, y mis notas dicen que use el nombre
+exacto que imprime `whoami`. Prueba ambos en tu máquina. Según mis notas, el servidor
+de Windows aún aceptaba contraseñas. Apagarlas en Windows es la parte que no terminé.
+
 <a id="limites"></a>
 
 ## Qué no resuelve esto
@@ -309,6 +513,7 @@ Todo lo anterior corrió en mi máquina. Donde los documentos de Microsoft indic
 valor por defecto, esto es lo que dicen:
 
 - Configuración de WSL: `instanceIdleTimeout` (por defecto 15000 ms, `-1` lo desactiva) y, en Windows 11, `vmIdleTimeout` (por defecto 60000 ms) se definen en `.wslconfig`. Systemd es `[boot] systemd=true` en `/etc/wsl.conf`. [Advanced settings configuration in WSL](https://learn.microsoft.com/en-us/windows/wsl/wsl-config)
+- Servidor OpenSSH de Windows: `administrators_authorized_keys` y sus permisos, `password` y `publickey` como únicos métodos de autenticación, `KbdInteractiveAuthentication` listado como no disponible, y nombres de cuenta en minúsculas para `AllowUsers`. [OpenSSH Server configuration for Windows](https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_server_configuration)
 - Modo desatendido de Tailscale en Windows: [Tailscale CLI, `set --unattended`](https://tailscale.com/kb/1080/cli)
 
 Revisé estas páginas el 20 de diciembre de 2026. La página de WSL documenta `-1`
