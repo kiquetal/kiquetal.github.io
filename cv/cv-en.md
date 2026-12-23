@@ -36,9 +36,7 @@ Kubernetes Application Developer (CKAD) and Oracle Java SE 7 Programmer certific
 ### Software Engineer / System Architect — Edge Mobile Ideas, Paraguay
 06/2012 – Present
 
-- Designed and built Nomos, an authorization (authz) layer deployed inside an Istio service mesh on Kubernetes, using Java and Neo4j. It defines which services each audience issued by an IdP can access, without modifying the backend services.
-- Built Secrets Manager, an internal serverless application with single sign-on (SSO) and federated login that gives teams one place to obtain credentials for specific Apigee apps, and manages credentials for Amazon API Gateway, Amazon Cognito, AWS KMS and AWS Lambda.
-- Created Caronte, an internal Java 21 wrapper that unified client credential creation in Keycloak and uses the audience to identify each application, which is the basis for later access restrictions.
+- Designed and built internal identity and API security platforms: service-to-service authorization on Istio and Kubernetes, centralized credential management on AWS serverless, and Keycloak client automation (Java 21).
 - Earlier work: Android applications, an in-house PHP 5 framework, relational database optimization (MySQL, PostgreSQL, SQL Server) and geolocation features with the Google Maps API.
 
 ### Programmer — Konecta S.A., Paraguay

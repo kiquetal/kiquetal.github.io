@@ -36,9 +36,7 @@ Oracle Java SE 7 Programmer (OCAJP 7, OCPJP 7).
 ### Ingeniero de Software / Arquitecto de Sistemas — Edge Mobile Ideas, Paraguay
 06/2012 – Presente
 
-- Diseño y desarrollo de Nomos, una capa de autorización (authz) desplegada dentro de una malla Istio sobre Kubernetes, con Java y Neo4j. Restringe el acceso a servicios específicos: define qué servicios puede consumir cada audiencia emitida por un IdP, sin modificar los servicios backend.
-- Desarrollo de Secrets Manager, una aplicación serverless interna con inicio de sesión único (SSO) y login federado que ofrece a los equipos un lugar central para obtener credenciales de apps específicas en Apigee, y gestiona credenciales de Amazon API Gateway, Amazon Cognito, AWS KMS y AWS Lambda.
-- Creación de Caronte, un wrapper interno en Java 21 que unificó la creación de credenciales de cliente en Keycloak y usa la audiencia para identificar a cada aplicación, base de las restricciones de acceso posteriores.
+- Diseño y desarrollo de plataformas internas de identidad y seguridad de APIs: autorización entre servicios sobre Istio y Kubernetes, gestión centralizada de credenciales en AWS serverless y automatización de clientes en Keycloak (Java 21).
 - Trabajo previo: aplicaciones Android, un framework propio en PHP 5, optimización de bases de datos relacionales (MySQL, PostgreSQL, SQL Server) y geolocalización con la API de Google Maps.
 
 ### Programador — Konecta S.A., Paraguay
