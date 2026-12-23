@@ -37,6 +37,7 @@ Kubernetes Application Developer (CKAD) and Oracle Java SE 7 Programmer certific
 06/2012 – Present
 
 - Designed and built internal identity and API security platforms: service-to-service authorization on Istio and Kubernetes, centralized credential management on AWS serverless, and Keycloak client automation (Java 21).
+- Exposed several services through Apigee following API management principles, using these platforms for access control and credentials.
 - Earlier work: Android applications, an in-house PHP 5 framework, relational database optimization (MySQL, PostgreSQL, SQL Server) and geolocation features with the Google Maps API.
 
 ### Programmer — Konecta S.A., Paraguay

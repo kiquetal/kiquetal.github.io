@@ -37,6 +37,7 @@ Oracle Java SE 7 Programmer (OCAJP 7, OCPJP 7).
 06/2012 – Presente
 
 - Diseño y desarrollo de plataformas internas de identidad y seguridad de APIs: autorización entre servicios sobre Istio y Kubernetes, gestión centralizada de credenciales en AWS serverless y automatización de clientes en Keycloak (Java 21).
+- Exposición de varios servicios a través de Apigee siguiendo principios de gestión de APIs, usando estas plataformas para control de acceso y credenciales.
 - Trabajo previo: aplicaciones Android, un framework propio en PHP 5, optimización de bases de datos relacionales (MySQL, PostgreSQL, SQL Server) y geolocalización con la API de Google Maps.
 
 ### Programador — Konecta S.A., Paraguay
