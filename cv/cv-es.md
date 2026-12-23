@@ -17,9 +17,9 @@ Sitio web: https://kiquetal.dev
 
 ## Resumen
 
-Ingeniero de Software Staff y Arquitecto de Sistemas con más de 15 años de experiencia en
-desarrollo de software e investigación de lenguajes de programación y frameworks. Enfoque en
-Java moderno (Java 21), Go, seguridad en la nube, sistemas distribuidos y plataformas de APIs. Cuenta con cuatro
+Ingeniero de Software Staff y Arquitecto de Sistemas con más de 15 años de experiencia, enfocado en
+identidad, autorización y seguridad de APIs: Keycloak, malla de servicios Istio y Apigee. Construye
+plataformas internas en Java 21 y AWS serverless, con experiencia adicional en Go y sistemas distribuidos. Cuenta con cuatro
 certificaciones de AWS, Certified Kubernetes Application Developer (CKAD) y certificaciones
 Oracle Java SE 7 Programmer (OCAJP 7, OCPJP 7).
 
@@ -28,20 +28,18 @@ Oracle Java SE 7 Programmer (OCAJP 7, OCPJP 7).
 - **Lenguajes:** Java (Java 21), Go, PHP, PL/SQL, JavaScript
 - **Nube e infraestructura:** Amazon Web Services (AWS), Kubernetes, Docker, seguridad en la nube
 - **Backend e integración:** Oracle ADF, SOA, BPEL, servicios web, Apigee (gestión de APIs), Quarkus, NATS
-- **Bases de datos:** MySQL, PostgreSQL, SQL Server, Oracle
-- **Seguridad e identidad:** SPIFFE/SPIRE, mTLS, Envoy, Istio
-- **Móvil y geolocalización:** Desarrollo Android, Google Maps API
+- **Bases de datos:** MySQL, PostgreSQL, SQL Server, Oracle, Neo4j
+- **Seguridad e identidad:** SPIFFE/SPIRE, mTLS, Envoy, Istio, Keycloak, Amazon Cognito, AWS KMS, autorización (authz)
 
 ## Experiencia
 
 ### Ingeniero de Software / Arquitecto de Sistemas — Edge Mobile Ideas, Paraguay
 06/2012 – Presente
 
-- Desarrollo de software para Android.
-- Mantenimiento de un framework propio basado en PHP 5.
-- Optimización de bases de datos relacionales (MySQL, PostgreSQL, SQL Server).
-- Implementación de geolocalización con la API de Google Maps.
-- Exposición y gestión de APIs con Apigee.
+- Diseño y desarrollo de Nomos, una capa de autorización (authz) desplegada dentro de una malla Istio sobre Kubernetes, con Java y Neo4j. Restringe el acceso a servicios específicos: define qué servicios puede consumir cada audiencia emitida por un IdP, sin modificar los servicios backend.
+- Desarrollo de Secrets Manager, una aplicación serverless interna con inicio de sesión único (SSO) y login federado que ofrece a los equipos un lugar central para obtener credenciales de apps específicas en Apigee, y gestiona credenciales de Amazon API Gateway, Amazon Cognito, AWS KMS y AWS Lambda.
+- Creación de Caronte, un wrapper interno en Java 21 que unificó la creación de credenciales de cliente en Keycloak y usa la audiencia para identificar a cada aplicación, base de las restricciones de acceso posteriores.
+- Trabajo previo: aplicaciones Android, un framework propio en PHP 5, optimización de bases de datos relacionales (MySQL, PostgreSQL, SQL Server) y geolocalización con la API de Google Maps.
 
 ### Programador — Konecta S.A., Paraguay
 03/2011 – 03/2012

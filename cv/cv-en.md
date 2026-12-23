@@ -17,9 +17,9 @@ Website: https://kiquetal.dev
 
 ## Summary
 
-Staff Software Engineer and System Architect with over 15 years of experience in software
-development and research of programming languages and frameworks. Focus on modern Java (Java 21), Go, cloud
-security, distributed systems and API platforms. Holds four AWS certifications, Certified
+Staff Software Engineer and System Architect with over 15 years of experience, focused on
+identity, authorization and API security: Keycloak, Istio service mesh and Apigee. Builds internal
+platforms in Java 21 and on AWS serverless, with additional experience in Go and distributed systems. Holds four AWS certifications, Certified
 Kubernetes Application Developer (CKAD) and Oracle Java SE 7 Programmer certifications
 (OCAJP 7, OCPJP 7).
 
@@ -28,20 +28,18 @@ Kubernetes Application Developer (CKAD) and Oracle Java SE 7 Programmer certific
 - **Languages:** Java (Java 21), Go, PHP, PL/SQL, JavaScript
 - **Cloud & Infrastructure:** Amazon Web Services (AWS), Kubernetes, Docker, cloud security
 - **Backend & Integration:** Oracle ADF, SOA, BPEL, web services, Apigee (API management), Quarkus, NATS
-- **Databases:** MySQL, PostgreSQL, SQL Server, Oracle
-- **Security & Identity:** SPIFFE/SPIRE, mTLS, Envoy, Istio
-- **Mobile & Geolocation:** Android development, Google Maps API
+- **Databases:** MySQL, PostgreSQL, SQL Server, Oracle, Neo4j
+- **Security & Identity:** SPIFFE/SPIRE, mTLS, Envoy, Istio, Keycloak, Amazon Cognito, AWS KMS, authorization (authz)
 
 ## Experience
 
 ### Software Engineer / System Architect — Edge Mobile Ideas, Paraguay
 06/2012 – Present
 
-- Developed Android-based software.
-- Maintained an in-house framework based on PHP 5.
-- Optimized relational databases (MySQL, PostgreSQL, SQL Server).
-- Implemented geolocation features using the Google Maps API.
-- Exposed and managed APIs with Apigee.
+- Designed and built Nomos, an authorization (authz) layer deployed inside an Istio service mesh on Kubernetes, using Java and Neo4j. It defines which services each audience issued by an IdP can access, without modifying the backend services.
+- Built Secrets Manager, an internal serverless application with single sign-on (SSO) and federated login that gives teams one place to obtain credentials for specific Apigee apps, and manages credentials for Amazon API Gateway, Amazon Cognito, AWS KMS and AWS Lambda.
+- Created Caronte, an internal Java 21 wrapper that unified client credential creation in Keycloak and uses the audience to identify each application, which is the basis for later access restrictions.
+- Earlier work: Android applications, an in-house PHP 5 framework, relational database optimization (MySQL, PostgreSQL, SQL Server) and geolocation features with the Google Maps API.
 
 ### Programmer — Konecta S.A., Paraguay
 03/2011 – 03/2012
