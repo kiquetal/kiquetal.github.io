@@ -2,6 +2,7 @@
 
 > 📷 **Image to upload**: `assets/2026-12-20-wsl2-clock-who-sets-it-en.png` (Spanish: `assets/2026-12-20-wsl2-clock-who-sets-it-es.png`)
 > (before and after: two programs setting the clock, versus Windows as the only setter). No machine names in it.
+> Checked 24 Dec 2026: the EN image is 820x909 and the ES image is 820x933, both identical to the copies the blog serves. Use EN with the English post and ES with the Spanish post. Alt text: "Before: Windows Time stopped and chrony fights WSL's time daemon, 2 to 4 s off. After: Windows Time on NTP, chrony only measures, 1 to 3 ms off."
 
 > ⚠️ **LinkedIn formatting rule**: LinkedIn does NOT support Markdown and collapses single line breaks. Everything below the "READY TO POST" marker uses a BLANK LINE between every block and `▸` as manual bullets. Copy it verbatim, keep the blank lines, do not re-wrap.
 
