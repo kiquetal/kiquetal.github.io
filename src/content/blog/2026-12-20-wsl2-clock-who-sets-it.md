@@ -7,7 +7,7 @@ excerpt:
   es: 'Mi servidor WSL2 estaba 2 a 4 segundos desviado y chrony registró 2.779 avisos de interferencia en 24 horas. Dos programas ajustaban el mismo reloj. La solución estaba en Windows y el desfase bajó a 1 a 3 ms.'
 date: 2026-12-20
 tags: ['wsl2', 'windows', 'ntp', 'chrony', 'homelab', 'linux']
-draft: true
+draft: false
 ---
 
 <div class="lang-en">
@@ -17,9 +17,7 @@ closes sessions after 3 hours, so a wrong clock breaks real behavior. On 19 Dec 
 the machine was 2 to 4 seconds off, and the offset kept moving.
 
 The cause was two programs setting the same clock. This post is about that, and
-about where to fix it. The settings that keep WSL running after a reboot are in
-[WSL2 as an always-on server](/blog/2026-12-20-wsl2-always-on-server). Hostnames,
-IPs and IDs are left out on purpose.
+about where to fix it. Hostnames, IPs and IDs are left out on purpose.
 
 **Decision record**
 
@@ -54,10 +52,6 @@ IPs and IDs are left out on purpose.
 ## One clock, one setter
 
 ![Before and after: Windows Time stopped and chrony fighting WSL's time daemon, versus Windows Time on NTP with chrony only measuring](/blog/2026-12-20-wsl2-clock-who-sets-it/wsl2-clock-who-sets-it-en.png)
-
-The API stores times in UTC and closes sessions after 3 hours, so a wrong clock
-breaks real behavior. On 19 Dec the machine was 2 to 4 seconds off, and the offset
-kept moving.
 
 There is one clock here, and it must have one setter. WSL makes the Linux clock
 follow Windows through Hyper-V time, using its own time daemon outside the
@@ -197,9 +191,7 @@ comportamiento real. El 19 de diciembre de 2026 la máquina estaba 2 a 4 segundo
 desviada y el desfase seguía moviéndose.
 
 La causa eran dos programas ajustando el mismo reloj. Este post trata de eso y de
-dónde arreglarlo. Los ajustes que mantienen WSL en marcha tras un reinicio están en
-[WSL2 como servidor siempre encendido](/blog/2026-12-20-wsl2-always-on-server).
-Dejé fuera nombres de host, IPs e IDs a propósito.
+dónde arreglarlo. Dejé fuera nombres de host, IPs e IDs a propósito.
 
 **Registro de decisión**
 
@@ -234,10 +226,6 @@ Dejé fuera nombres de host, IPs e IDs a propósito.
 ## Un reloj, un solo que lo ajusta
 
 ![Antes y después: Windows Time detenido y chrony peleando con el daemon de hora de WSL, frente a Windows Time por NTP con chrony solo midiendo](/blog/2026-12-20-wsl2-clock-who-sets-it/wsl2-clock-who-sets-it-es.png)
-
-La API guarda las horas en UTC y cierra sesiones a las 3 horas, así que un reloj
-incorrecto rompe comportamiento real. El 19 de diciembre la máquina estaba 2 a 4
-segundos desviada, y el desfase seguía moviéndose.
 
 Aquí hay un solo reloj y debe tener un solo que lo ajuste. WSL hace que el reloj de
 Linux siga a Windows mediante la hora de Hyper-V, con su propio daemon de hora fuera

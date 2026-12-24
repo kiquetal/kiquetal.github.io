@@ -6,7 +6,7 @@
 > ⚠️ **LinkedIn formatting rule**: LinkedIn does NOT support Markdown and collapses single line breaks. Everything below the "READY TO POST" marker uses a BLANK LINE between every block and `▸` as manual bullets. Copy it verbatim, keep the blank lines, do not re-wrap.
 
 > ⛔ **Before posting**
-> ▸ Merge order: Oracle VM post, then "WSL2 as an always-on server", then this one. This branch is merged to `master` only after the first two.
+> ▸ This post stands alone: the link to the always-on post was removed so nothing 404s. Add it back when that post is published.
 > ▸ The blog post must be published (`draft: false`, merged to `master`) and the link checked before you post.
 > ▸ No hostnames, IPs or machine names in the post or the image.
 
