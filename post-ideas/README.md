@@ -11,8 +11,8 @@ Status values: `idea`, `branch started`, `draft`, `published`.
 | # | Working title | Status | Angle | Source material |
 |---|---|---|---|---|
 | 0 | A server with no open ports: keys-only SSH, Tailscale and a Cloudflare tunnel on an Oracle free VM | published | Published 21 Dec 2026 from branch `blog/oracle-vm-tailscale-cloudflare-tunnel` | `hosting-on-ser8/oracle-secure-vm-tailscale.md`, `cloudflare-tunnel-host-vs-docker.md` |
-| 1a | WSL2 as an always-on server: idle timeouts, a boot task and Tailscale unattended mode | draft | Branch `blog/wsl2-always-on-server`. The power-cut incident. Does not repeat the keys-only part of post 0. Merge only after post 0 is published | Rodamos `infra/ser8/windows.ps1` steps 1 to 4 |
-| 1b | Who sets the clock under WSL2 | published | Branch `blog/wsl2-clock-who-sets-it`. Windows w32time stopped, chrony fighting WSL's time daemon, 2,779 warnings in 24 h, 1 to 3 ms after the fix. Published on its own: the link to 1a was removed, add it back when 1a is published | Rodamos `docs/arch-to-know.md` section 12, `docs/ser8-clock.drawio` |
+| 1a | WSL2 as an always-on server: idle timeouts, a boot task and Tailscale unattended mode | published | Branch `blog/wsl2-always-on-server`. The power-cut incident. Does not repeat the keys-only part of post 0. Merge only after post 0 is published | Rodamos `infra/ser8/windows.ps1` steps 1 to 4 |
+| 1b | Who sets the clock under WSL2 | published | Branch `blog/wsl2-clock-who-sets-it`. Windows w32time stopped, chrony fighting WSL's time daemon, 2,779 warnings in 24 h, 1 to 3 ms after the fix. Published after 1a, which it links to | Rodamos `docs/arch-to-know.md` section 12, `docs/ser8-clock.drawio` |
 | 2 | The tunnel is the bottleneck, not the machine | idea | Move the API from a laptop to a home server and load test it. Direct to the server it handled thousands of requests per second. Through Cloudflare and the tunnel one client reached tens. One tunnel per machine | Rodamos `docs/arch-to-know.md` sections 10 and 11 |
 | 3 | Who watches the server: Uptime Kuma and Beszel on a second machine | idea | Public status page, network probes, hub and agent bound to the Tailscale IP only. Links back to post 0 for the VM setup | Rodamos `docs/monitoring.md`, `docs/beszel-pattern.md` |
 | 4 | Web Push with only JDK crypto | idea | RFC 8291 and 8292, the RFC test vector, an SSRF guard that accepts only real push services | Rodamos `docs/plan.md`, API code |
@@ -69,11 +69,11 @@ the internal links, and follow the "Before posting" list in the LinkedIn draft.
 | Step | Post | Branch | Why here | Open before publishing |
 |---|---|---|---|---|
 | 1 | Row 0: Oracle VM, no open ports | `blog/oracle-vm-tailscale-cloudflare-tunnel` | **Published 21 Dec 2026** (`date` set to 2026-12-21, URL keeps the 12-19 slug). LinkedIn post: `linkedin-drafts/2026-12-19-oracle-vm-tailscale-cloudflare-tunnel.md` | Done. Untested rows stay labeled in the post |
-| 2 | Row 1a: WSL2 always-on server | `blog/wsl2-always-on-server` | Links to step 1 and to 1b | Decide whether to leave the Windows server on keys only. Update its infographic and LinkedIn draft, which still say "four settings" and skip SSH |
+| 2 | Row 1a: WSL2 always-on server | `blog/wsl2-always-on-server` | Links to step 1 and to 1b | Published 24 Dec 2026. Still open: decide whether to leave the Windows server on keys only (the post says it still accepts passwords). LinkedIn draft now has an SSH bullet. The infographic covers the four Windows settings, SSH is in the post |
 | 2 | Row 1b: who sets the clock under WSL2 | `blog/wsl2-clock-who-sets-it` | Links to 1a and 1a links to it, so merge both in the same push | Nothing blocking |
 | 3 | Row 10: small API on a home server | `blog/home-server-systemd-deploy-backup` | Links to steps 1 and 2 | Labeled untested in the post: a failed-build deploy, a restore from the laptop copy |
 
-Next: step 2 (rows 1a and 1b, merged in the same push) once the open items in its row are settled.
+Step 2 (rows 1a and 1b) merged in the same push on 24 Dec 2026. Next: step 3.
 
 Space the LinkedIn posts a few days apart: 1a first, then 1b. Rows 3, 5, 6, 8, 9 and 11
 stay as ideas until they get a branch.

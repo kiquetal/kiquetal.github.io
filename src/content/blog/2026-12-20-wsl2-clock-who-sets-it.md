@@ -17,7 +17,9 @@ closes sessions after 3 hours, so a wrong clock breaks real behavior. On 19 Dec 
 the machine was 2 to 4 seconds off, and the offset kept moving.
 
 The cause was two programs setting the same clock. This post is about that, and
-about where to fix it. Hostnames, IPs and IDs are left out on purpose.
+about where to fix it. The settings that keep WSL running after a reboot are in
+[WSL2 as an always-on server](/blog/2026-12-20-wsl2-always-on-server). Hostnames,
+IPs and IDs are left out on purpose.
 
 **Decision record**
 
@@ -191,7 +193,9 @@ comportamiento real. El 19 de diciembre de 2026 la máquina estaba 2 a 4 segundo
 desviada y el desfase seguía moviéndose.
 
 La causa eran dos programas ajustando el mismo reloj. Este post trata de eso y de
-dónde arreglarlo. Dejé fuera nombres de host, IPs e IDs a propósito.
+dónde arreglarlo. Los ajustes que mantienen WSL en marcha tras un reinicio están en
+[WSL2 como servidor siempre encendido](/blog/2026-12-20-wsl2-always-on-server).
+Dejé fuera nombres de host, IPs e IDs a propósito.
 
 **Registro de decisión**
 

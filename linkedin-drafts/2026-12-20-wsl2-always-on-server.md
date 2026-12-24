@@ -28,6 +28,8 @@ It is a Windows 11 mini PC running my API in Ubuntu on WSL2. WSL is built for a 
 
 ▸ Tailscale on Windows waits for a user to log in. After the power cut the client sat on "Tailscale is starting" and ssh timed out. Fix: tailscale set --unattended.
 
+▸ SSH is two servers, not one. Windows OpenSSH and Ubuntu's sshd have separate settings. Ubuntu's offers only keys. The Windows one still accepts passwords on my machine, and the post says so. For an admin account the key goes in administrators_authorized_keys, and sshd ignores it silently if the file inherits permissions.
+
 I checked it with a real restart. Windows restarted at 23:23, and WSL and all services were back at 23:27 with nobody logged in.
 
 What it does not solve: a Windows restart is still an outage of a few minutes, there is no UPS, and Windows is part of the attack surface.
@@ -38,7 +40,7 @@ Full write-up with the PowerShell, a traps table and sources:
 
 👉 https://kiquetal.dev/blog/2026-12-20-wsl2-always-on-server
 
-#WSL2 #Windows11 #Tailscale #Homelab #Linux #DevOps #SRE
+#WSL2 #Windows11 #Tailscale #SSH #Homelab #Linux #DevOps #SRE
 
 ---
 ## ✅ READY TO POST — Español (copiar tal cual, mantener líneas en blanco)
@@ -55,6 +57,8 @@ Es un mini PC con Windows 11 que corre mi API en Ubuntu sobre WSL2. WSL está pe
 
 ▸ Tailscale en Windows espera a que un usuario inicie sesión. Tras el corte, el cliente quedó en "Tailscale is starting" y ssh expiraba. Solución: tailscale set --unattended.
 
+▸ SSH son dos servidores, no uno. OpenSSH de Windows y el sshd de Ubuntu tienen ajustes separados. El de Ubuntu ofrece solo llaves. El de Windows todavía acepta contraseñas en mi máquina, y el post lo dice. Para una cuenta de administrador, la llave va en administrators_authorized_keys, y sshd la ignora en silencio si el archivo hereda permisos.
+
 Lo comprobé con un reinicio real. Windows reinició a las 23:23, y WSL y todos los servicios estaban de vuelta a las 23:27 sin nadie con sesión.
 
 Lo que no resuelve: un reinicio de Windows sigue siendo una caída de unos minutos, no hay UPS y Windows es parte de la superficie de ataque.
@@ -65,4 +69,4 @@ El artículo completo, con el PowerShell, una tabla de trampas y fuentes:
 
 👉 https://kiquetal.dev/blog/2026-12-20-wsl2-always-on-server
 
-#WSL2 #Windows11 #Tailscale #Homelab #Linux #DevOps #SRE
+#WSL2 #Windows11 #Tailscale #SSH #Homelab #Linux #DevOps #SRE
