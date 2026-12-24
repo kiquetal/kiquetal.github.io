@@ -7,7 +7,7 @@ excerpt:
   es: 'Corro una API en Ubuntu sobre WSL2 en un mini PC con Windows 11. De fábrica WSL se detiene cuando está inactivo, nada arranca tras un reinicio y un corte de luz dejó a Tailscale sin conexión. Estos son los cuatro ajustes del lado de Windows que lo arreglaron.'
 date: 2026-12-20
 tags: ['wsl2', 'windows', 'homelab', 'tailscale', 'ssh', 'linux']
-draft: true
+draft: false
 ---
 
 <div class="lang-en">
@@ -17,8 +17,8 @@ services run in Ubuntu on WSL2 with systemd. WSL is built for a developer who si
 at the keyboard, not for a server, so two things went wrong in the first week: WSL
 stopped by itself, and nothing came back after a power cut.
 
-This post covers only the Windows side, including how to log in over SSH with keys only. The keys-only SSH, Tailscale and Cloudflare
-tunnel setup is in
+This post covers only the Windows side, including how to log in over SSH with keys only. The
+Oracle VM setup (keys-only SSH, Tailscale and a Cloudflare tunnel) is in
 [the Oracle VM post](/blog/2026-12-19-oracle-vm-tailscale-cloudflare-tunnel), and I
 do not repeat it. The clock problem has its own post:
 [Who sets the clock under WSL2](/blog/2026-12-20-wsl2-clock-who-sets-it). Hostnames,
@@ -332,8 +332,8 @@ Los servicios corren en Ubuntu sobre WSL2 con systemd. WSL está pensado para un
 desarrollador sentado frente al teclado, no para un servidor, así que en la primera
 semana fallaron dos cosas: WSL se detuvo solo y nada volvió tras un corte de luz.
 
-Este post cubre solo el lado de Windows, incluido cómo entrar por SSH solo con llaves. La configuración de SSH solo con llaves,
-Tailscale y el túnel de Cloudflare está en
+Este post cubre solo el lado de Windows, incluido cómo entrar por SSH solo con llaves. La
+configuración de la VM de Oracle (SSH solo con llaves, Tailscale y un túnel de Cloudflare) está en
 [el post de la VM de Oracle](/blog/2026-12-19-oracle-vm-tailscale-cloudflare-tunnel)
 y no la repito. El problema del reloj tiene su propio post:
 [Quién ajusta el reloj bajo WSL2](/blog/2026-12-20-wsl2-clock-who-sets-it). Dejé

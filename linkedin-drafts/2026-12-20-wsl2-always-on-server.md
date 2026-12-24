@@ -2,11 +2,12 @@
 
 > 📷 **Image to upload**: `assets/2026-12-20-wsl2-always-on-server-en.png` (Spanish: `assets/2026-12-20-wsl2-always-on-server-es.png`)
 > (the four Windows-side settings). No machine names in it.
+> Checked 24 Dec 2026: EN is 820x617, ES is 820x643, identical to the copies the blog serves. The restart caption was corrected to "Windows restarted at 23:23" to match the post. Use EN with the English post and ES with the Spanish post.
 
 > ⚠️ **LinkedIn formatting rule**: LinkedIn does NOT support Markdown and collapses single line breaks. Everything below the "READY TO POST" marker uses a BLANK LINE between every block and `▸` as manual bullets. Copy it verbatim, keep the blank lines, do not re-wrap.
 
 > ⛔ **Before posting**
-> ▸ Merge order: Oracle VM post, then this one, then the clock post.
+> ▸ Merge order: Oracle VM post (done), then this one, then the clock post. Post this one first on LinkedIn, then the clock post a few days later.
 > ▸ The blog post must be published (`draft: false`, merged to `master`) and the link checked before you post.
 > ▸ No hostnames, IPs or machine names in the post or the image.
 
