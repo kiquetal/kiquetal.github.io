@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><title>SIEMPRE ENCENDIDO</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Crimson+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#F0EDE5;display:flex;justify-content:center;padding:32px;font-family:'Crimson Text','Lora',Georgia,serif}
+.infographic{position:relative;width:820px;background:linear-gradient(135deg,#F0EDE5 0%,#C8D5DC 100%);border:6px solid #7A9BAE;box-shadow:0 8px 24px rgba(44,62,74,.3);border-radius:4px;padding:32px 32px 64px;color:#2C3E4A}
+.infographic::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(74,107,124,.03) 0,transparent 1px,transparent 2px,rgba(74,107,124,.03) 3px);pointer-events:none}
+.title{font-family:'Playfair Display','Libre Baskerville',Georgia,serif;font-size:38px;font-weight:700;letter-spacing:.08em;text-align:center;color:#2C3E4A;margin-bottom:6px;position:relative}
+.subtitle{font-size:18px;letter-spacing:.08em;text-align:center;color:#4A6B7C;margin-bottom:6px}
+.divider{text-align:center;color:#7A9BAE;font-size:22px;margin:10px 0 18px}
+.cols{display:flex;gap:20px;position:relative}
+.col{flex:1;background:rgba(200,213,220,.6);border:3px solid #7A9BAE;border-radius:2px;padding:18px 16px;text-align:center}
+.col.bad{border-color:#4A6B7C;background:rgba(240,237,229,.7)}
+.col h2{font-family:'Playfair Display',Georgia,serif;font-size:22px;letter-spacing:.1em;color:#2C3E4A;margin-bottom:12px}
+.box{background:#F0EDE5;border:2px solid #4A6B7C;border-radius:2px;padding:8px 10px;font-size:15px;line-height:1.35;position:relative}
+.box b{display:block;font-size:16px;letter-spacing:.03em}
+.box.warn{border-style:dashed;border-color:#2C3E4A;background:#C8D5DC}
+.box.key{background:#C8D5DC;border-width:3px}
+.arrow{color:#4A6B7C;font-size:15px;margin:5px 0;line-height:1.1}
+.res{margin-top:14px;font-family:'Playfair Display',Georgia,serif;font-size:17px;letter-spacing:.04em;color:#2C3E4A;border-top:2px solid #7A9BAE;padding-top:10px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;position:relative}
+.card{background:rgba(200,213,220,.6);border:3px solid #7A9BAE;border-radius:2px;padding:14px 16px}
+.card .n{font-family:'Playfair Display',Georgia,serif;font-size:15px;letter-spacing:.12em;color:#4A6B7C}
+.card h3{font-family:'Playfair Display',Georgia,serif;font-size:19px;letter-spacing:.04em;margin:2px 0 6px}
+.card p{font-size:15px;line-height:1.4}
+.card code,.mono{font-family:'Courier New',monospace;font-size:12.5px;background:rgba(240,237,229,.9);padding:1px 4px;border:1px solid #7A9BAE}
+.line{margin-top:16px;background:rgba(240,237,229,.8);border:3px solid #7A9BAE;padding:14px 18px;text-align:center;position:relative;font-size:17px}
+.line b{font-family:'Playfair Display',Georgia,serif;letter-spacing:.05em}
+.kiquetal-ribbon{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(135deg,#1a1a1a 0%,#2d2d2d 100%);color:#f5f5f5;text-align:center;padding:8px;font-family:'Courier New',monospace;font-size:11px;letter-spacing:.15em;border-top:1px solid #444;opacity:.85;z-index:9999}
+.kiquetal-ribbon::before{content:'✦';margin-right:8px;color:#888}
+.kiquetal-ribbon::after{content:'✦';margin-left:8px;color:#888}
+</style></head><body>
+<div class="infographic">
+<h1 class="title">SIEMPRE ENCENDIDO</h1><p class="subtitle">Cuatro ajustes en Windows para un servidor WSL2</p><div class="divider">✦ ❦ ✦</div>
+<div class="cards"><div class="card"><div class="n">№ 1</div><h3>WSL se detiene por inactividad</h3><p>Pon <code>instanceIdleTimeout=-1</code> y <code>vmIdleTimeout=-1</code> en <code>.wslconfig</code>.</p></div><div class="card"><div class="n">№ 2</div><h3>Nada arranca tras un reinicio</h3><p>Una tarea de inicio (S4U, sin contraseña guardada) ejecuta <code>wsl -d Ubuntu --exec sleep infinity</code>.</p></div><div class="card"><div class="n">№ 3</div><h3>El PC se suspende con corriente</h3><p>Tiempos de suspensión e hibernación en corriente alterna en <code>0</code> con <code>powercfg</code>.</p></div><div class="card"><div class="n">№ 4</div><h3>Tailscale espera un inicio de sesión</h3><p>Ejecuta <code>tailscale set --unattended</code> para que conecte al arrancar sin nadie con sesión.</p></div></div><div class="line"><b>Comprobado con un reinicio real:</b> Windows reinició a las 23:23, WSL y todos los servicios en marcha a las 23:27, sin nadie con sesión.</div>
+<div class="kiquetal-ribbon">co-designed by kiquetal</div>
+</div></body></html>
