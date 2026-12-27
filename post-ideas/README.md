@@ -14,7 +14,7 @@ Status values: `idea`, `branch started`, `draft`, `published`.
 | 1a | WSL2 as an always-on server: idle timeouts, a boot task and Tailscale unattended mode | published | Branch `blog/wsl2-always-on-server`. The power-cut incident. Does not repeat the keys-only part of post 0. Merge only after post 0 is published | Rodamos `infra/ser8/windows.ps1` steps 1 to 4 |
 | 1b | Who sets the clock under WSL2 | published | Branch `blog/wsl2-clock-who-sets-it`. Windows w32time stopped, chrony fighting WSL's time daemon, 2,779 warnings in 24 h, 1 to 3 ms after the fix. Published after 1a, which it links to | Rodamos `docs/arch-to-know.md` section 12, `docs/ser8-clock.drawio` |
 | 2 | The tunnel is the bottleneck, not the machine | idea | Move the API from a laptop to a home server and load test it. Direct to the server it handled thousands of requests per second. Through Cloudflare and the tunnel one client reached tens. One tunnel per machine | Rodamos `docs/arch-to-know.md` sections 10 and 11 |
-| 3 | Who watches the server: Uptime Kuma and Beszel on a second machine | idea | Public status page, network probes, hub and agent bound to the Tailscale IP only. Links back to post 0 for the VM setup | Rodamos `docs/monitoring.md`, `docs/beszel-pattern.md` |
+| 3 | Who watches the server: Uptime Kuma and Beszel on a second machine | idea (absorbs row 11) | Public status page, network probes, hub and agent bound to the Tailscale IP only. Links back to post 0 for the VM setup | Rodamos `docs/monitoring.md`, `docs/beszel-pattern.md` |
 | 4 | Web Push with only JDK crypto | idea | RFC 8291 and 8292, the RFC test vector, an SSRF guard that accepts only real push services | Rodamos `docs/plan.md`, API code |
 | 5 | Privacy decisions for a live location map | idea | A short delay and rounding on the public map. Why "hide the first km" was dropped: it guesses where someone lives | Rodamos `docs/plan.md` decisions of 14 Dec |
 | 6 | Cloudflare Access in front of an admin path | idea | Protect `/admin` without a VPN | Rodamos `docs/arch-to-know.md` section 6 |
@@ -22,7 +22,7 @@ Status values: `idea`, `branch started`, `draft`, `published`.
 | 8 | Moving a Cloudflare tunnel to another machine | idea | A tunnel is an ID plus a credentials file. Copy the file, write the same config, stop the old machine, start the new one: same URLs, other machine. A second tunnel keeps the laptop for test data | Rodamos `docs/arch-to-know.md` section 10. Use placeholders for tunnel ID and hostnames |
 | 9 | What a Quarkus API must be told behind a proxy | idea | Trust the forwarded headers, accept only expected Host values, take the real client IP from Cloudflare, set which pages may call the API | Rodamos `docs/arch-to-know.md` section 3. Read it in full first |
 | 10 | Running a small API on a home server: systemd units, a short deploy script and a backup you have restored | draft | Branch `blog/home-server-systemd-deploy-backup`. Units with `Restart=always`, the deploy script, the nightly `pg_dump` timer with `Persistent=true`, the 25 h heartbeat, one real restore. Untested: failed-build deploy, restore from the laptop copy. Merge only after rows 1a and 1b | Rodamos `infra/ser8/deploy.sh`, units, `scripts/backup.sh`, `docs/arch-to-know.md` section 8 |
-| 11 | Watching a home server from another machine with Beszel | idea | Hub and agent in SSH mode over Tailscale, agent bound to its Tailscale IP only. Trade-off of showing systemd services through a read-only D-Bus socket. Overlaps with post 3, so decide whether to merge them. Links to post 0 | Rodamos `docs/beszel-pattern.md`, `docs/monitoring.md` |
+| 11 | Watching a home server from another machine with Beszel | merged into 3 | Hub and agent in SSH mode over Tailscale, agent bound to its Tailscale IP only. Trade-off of showing systemd services through a read-only D-Bus socket. Overlaps with post 3, so decide whether to merge them. Links to post 0 | Rodamos `docs/beszel-pattern.md`, `docs/monitoring.md` |
 | 12 | Passwordless SSH to a Windows 11 server and its WSL Ubuntu, over Tailscale | merged into 1a | Now Problem 4 of the always-on post (branch `blog/wsl2-always-on-server`). Tested on 20 Dec 2026 (results in the post). Still open: leaving the Windows server on keys only, and a mixed-case account against a lowercase `AllowUsers`. Could become its own post later if it grows | `hosting-on-ser8/passwordless-ssh.md` (repo `/mydata/codes/2026/hosting-on-ser8`) |
 
 | 13 | Programmed=True and nothing listens: port 80 on kgateway | idea | Strongest seniority signal. A hypothesis (non-root Envoy cannot bind 80), a first conclusion that was wrong, reading the controller source (kgateway adds the `ip_unprivileged_port_start` sysctl itself for listeners below 1024 and overrides your value), then forcing the failure on purpose with `omitDefaultSecurityContext`. Punchline: the Gateway reported `Programmed=True` while Envoy logged `cannot bind`. Baseline first, one change per run, expected result written before each run | `operator-apis/docs/lab/cluster-setup.md` steps 6a, 6e to 6i |
@@ -90,8 +90,9 @@ Lab: minikube, Kubernetes 1.34, Istio 1.31.6, kgateway 2.5.3, Gateway API 1.7.0.
 claim is measured in the lab or read in the source, with dates. The repo with the notes
 (`operator-apis`) is private, so copy facts and diagrams, not file paths, into the posts.
 
-Suggested order: 13 first (best story and LinkedIn hook), then 14 (evergreen, search
-traffic), then 15, then 16 as a short one. 17 waits for the lab.
+Suggested order: 14 first (evergreen, search traffic, and it gives the reader the
+vocabulary), then 13 (best story and LinkedIn hook), then 15, then 16 as a short one.
+17 waits for the lab. Row 16 links to row 13.
 
 LinkedIn hooks, one line each, to write in your own words:
 - 13: "My gateway said Programmed=True. Envoy said Permission denied."
@@ -103,3 +104,26 @@ Keep out of every post: company or client names, real hostnames and IPs (pod IPs
 anything about the product being built on top. Keep the "verified" and "not verified"
 labels, as in the checklist above.
 
+
+
+## Overall queue (set 27 Dec 2026)
+
+Two series, alternated so one topic does not fill the feed. Each step is a blog post on
+the site first, then a LinkedIn teaser a few days later.
+
+| Step | Row | Post | State |
+|---|---|---|---|
+| 1 | 10 | Small API on a home server (systemd, deploy, backup) | draft, ready. Set today's `date`, test a failed-build deploy |
+| 2 | 14 | Istio Gateway + VirtualService to Gateway API map | idea |
+| 3 | 3 + 11 | Watching a home server from another machine (Uptime Kuma and Beszel, merged) | idea |
+| 4 | 13 | Programmed=True and nothing listens | idea |
+| 5 | 8 | Moving a Cloudflare tunnel to another machine | idea, no testing needed |
+| 6 | 15 | Gateway with no sidecar in front of a sidecar mesh | idea |
+| 7 | 16 | Debugging a container that has no `cat` | idea, short |
+| Later | 6, 9 | Cloudflare Access for an admin path, Quarkus behind a proxy | idea |
+| Later | 4, 5, 7 | Web Push, live-map privacy, Oracle VM follow-up | idea |
+| Waiting | 17 | Replacing an API gateway with a one-line rollback | waits for the lab |
+| Skipped | 2 | Tunnel as the bottleneck | skipped on purpose |
+
+Decision: rows 3 and 11 become one post, since both cover watching the same server from a
+second machine.
